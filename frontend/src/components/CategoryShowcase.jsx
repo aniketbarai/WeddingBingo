@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import Footer from "./Footer";
+import { usePageSeo } from "../seo/useSeo";
 
 /**
  * Shared template for the three "View more" detail pages linked from the
@@ -24,7 +25,9 @@ function Hero({ eyebrow, title, tagline, image }) {
       <motion.img
         style={{ scale: imgScale, y: imgY }}
         src={image}
-        alt={title}
+        alt={`${title} photography by Wedding Bingo`}
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
@@ -182,7 +185,8 @@ function Lightbox({ item, onClose, onPrev, onNext }) {
   );
 }
 
-export default function CategoryShowcase({ eyebrow, title, tagline, heroImage, intro, media, ctaLabel = "Enquire About Your Date" }) {
+export default function CategoryShowcase({ eyebrow, title, tagline, heroImage, intro, media, seoPath, ctaLabel = "Enquire About Your Date" }) {
+  usePageSeo(seoPath || null);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const selected = selectedIndex === null ? null : media[selectedIndex];
 
@@ -192,7 +196,8 @@ export default function CategoryShowcase({ eyebrow, title, tagline, heroImage, i
 
   return (
     <div className="min-h-screen w-full bg-[#050505] text-white">
-      <Hero eyebrow={eyebrow} title={title} tagline={tagline} image={heroImage} />
+      <main>
+        <Hero eyebrow={eyebrow} title={title} tagline={tagline} image={heroImage} />
 
       {/* Intro copy */}
       <section className="mx-auto max-w-3xl px-6 py-20 text-center sm:px-10">
@@ -223,6 +228,7 @@ export default function CategoryShowcase({ eyebrow, title, tagline, heroImage, i
         </Link>
       </section>
 
+      </main>
       <Footer />
 
       {selected && <Lightbox item={selected} onClose={close} onPrev={prev} onNext={next} />}

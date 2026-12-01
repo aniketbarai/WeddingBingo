@@ -34,6 +34,7 @@ export default function FilmsCategory() {
       heroImage="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=1600&auto=format&fit=crop"
       intro="Photographs freeze a moment; film lets you hear it again — the vows, the laughter, the music. We shoot documentary-style, then edit every film like a short story with a beginning, middle, and an ending worth waiting for."
       media={media}
+      seoPath="/films"
       ctaLabel="Discuss Your Film"
     />
   );

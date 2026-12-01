@@ -20,6 +20,7 @@ export default function PreWeddingCategory() {
       heroImage="https://images.unsplash.com/photo-1509927083803-4bd519298ac4?q=80&w=1600&auto=format&fit=crop"
       intro="Before the guest list and the schedule takes over, there's just the two of you. Our pre-wedding sessions are built around real connection, set against locations that feel like an extension of your story."
       media={media}
+      seoPath="/pre-wedding"
     />
   );
 }

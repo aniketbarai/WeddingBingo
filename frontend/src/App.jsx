@@ -1,47 +1,51 @@
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { Toaster } from "react-hot-toast";
 
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./routes/ProtectedRoute";
-
 import IntroLoader from "./pages/IntroLoader";
+import NotFound from "./pages/NotFound";
 
-// Public pages
+// Public pages that make up the crawlable site stay in the main bundle.
 import Home from "./pages/Home";
+import AboutPage from "./pages/AboutPage";
 import Gallery from "./pages/Gallery";
 import StoryDetail from "./pages/StoryDetail";
 import ContactPage from "./pages/ContactPage";
-
-// Admin pages
-import AdminLogin from "./pages/admin/AdminLogin";
-import AdminForgotPassword from "./pages/admin/AdminForgotPassword";
-import AdminResetPassword from "./pages/admin/AdminResetPassword";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminGallery from "./pages/admin/AdminGallery";
-import AdminWeddings from "./pages/admin/AdminWeddings";
-import AdminGlimpse from "./pages/admin/AdminGlimpse";
-import AdminAboutStory from "./pages/admin/AdminAboutStory";
-import AdminHomeContent from "./pages/admin/AdminHomeContent";
-import AdminBanner from "./pages/admin/AdminBanner";
-import AdminReviews from "./pages/admin/AdminReviews";
-import AdminPackages from "./pages/admin/AdminPackages";
-import AdminInquiries from "./pages/admin/AdminInquiries";
-import AdminSettings from "./pages/admin/AdminSettings";
-
-import AboutSection from "./components/AboutSection";
 import PackageSection from "./components/PackageSection";
 import TestimonialSection from "./components/TestimonialSection";
-
-
-import WeddingPhotograpgy from "./pages/WeddingPhotography"
-import DroneCover from "./pages/DroneCover"
-import PreWeddingShoots from "./pages/PreWeddingShoots";
-import CinematicVideography from "./pages/CinematicVideography";
+import Footer from "./components/Footer";
 import WeddingCategory from "./pages/WeddingCategory";
 import PreWeddingCategory from "./pages/PreWeddingCategory";
 import FilmsCategory from "./pages/FilmsCategory";
 
+// Admin screens and the legacy standalone service pages are split out so
+// visitors (and Googlebot) never download studio back-office code.
+const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
+const AdminForgotPassword = lazy(() => import("./pages/admin/AdminForgotPassword"));
+const AdminResetPassword = lazy(() => import("./pages/admin/AdminResetPassword"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminHomeContent = lazy(() => import("./pages/admin/AdminHomeContent"));
+const AdminGlimpse = lazy(() => import("./pages/admin/AdminGlimpse"));
+const AdminAboutStory = lazy(() => import("./pages/admin/AdminAboutStory"));
+const AdminBanner = lazy(() => import("./pages/admin/AdminBanner"));
+const AdminGallery = lazy(() => import("./pages/admin/AdminGallery"));
+const AdminWeddings = lazy(() => import("./pages/admin/AdminWeddings"));
+const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
+const AdminPackages = lazy(() => import("./pages/admin/AdminPackages"));
+const AdminInquiries = lazy(() => import("./pages/admin/AdminInquiries"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+
+const WeddingPhotography = lazy(() => import("./pages/WeddingPhotography"));
+const CinematicVideography = lazy(() => import("./pages/CinematicVideography"));
+const PreWeddingShoots = lazy(() => import("./pages/PreWeddingShoots"));
+const DroneCover = lazy(() => import("./pages/DroneCover"));
+
+function PageFallback() {
+  return <div className="min-h-screen w-full bg-[#050505]" aria-hidden="true" />;
+}
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -60,49 +64,78 @@ function App() {
 
       {!loading && (
         <>
-          <Routes>
-            {/* Public */}
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<AboutSection />} />
-            <Route path="/packages" element={<PackageSection />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/gallery/story/:slug" element={<StoryDetail />} />
-            <Route path="/testimonials" element={<TestimonialSection />} />
-            <Route path="/contact" element={<ContactPage />} />
+          {!isAdminRoute && (
+            <a
+              href="#main-content"
+              className="sr-only rounded-full bg-[#C6A75E] px-4 py-2 text-xs font-bold uppercase tracking-widest text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200]"
+            >
+              Skip to content
+            </a>
+          )}
+          <Suspense fallback={<PageFallback />}>
+            <div id="main-content">
+              <Routes>
+                {/* Public */}
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route
+                  path="/packages"
+                  element={
+                    <>
+                      <PackageSection />
+                      <Footer />
+                    </>
+                  }
+                />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/gallery/story/:slug" element={<StoryDetail />} />
+                <Route
+                  path="/testimonials"
+                  element={
+                    <>
+                      <TestimonialSection asPage />
+                      <Footer />
+                    </>
+                  }
+                />
+                <Route path="/contact" element={<ContactPage asPage />} />
 
-            {/* "View more" detail pages linked from the homepage
-                Wedding / Pre-Wedding / Film section */}
-            <Route path="/wedding" element={<WeddingCategory />} />
-            <Route path="/pre-wedding" element={<PreWeddingCategory />} />
-            <Route path="/films" element={<FilmsCategory />} />
+                {/* "View more" detail pages linked from the homepage
+                    Wedding / Pre-Wedding / Film section */}
+                <Route path="/wedding" element={<WeddingCategory />} />
+                <Route path="/pre-wedding" element={<PreWeddingCategory />} />
+                <Route path="/films" element={<FilmsCategory />} />
 
-            {/* Admin - login is public, everything else requires a token */}
-            <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
-            <Route path="/admin/reset-password" element={<AdminResetPassword />} />
-            <Route path="/admin/reset-password/:token" element={<AdminResetPassword />} />
-            <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-            <Route path="/admin/home-content" element={<ProtectedRoute><AdminHomeContent /></ProtectedRoute>} />
-            <Route path="/admin/glimpse" element={<ProtectedRoute><AdminGlimpse /></ProtectedRoute>} />
-            <Route path="/admin/about-story" element={<ProtectedRoute><AdminAboutStory /></ProtectedRoute>} />
-            <Route path="/admin/banner" element={<ProtectedRoute><AdminBanner /></ProtectedRoute>} />
-            <Route path="/admin/gallery" element={<ProtectedRoute><AdminGallery /></ProtectedRoute>} />
-            <Route path="/admin/weddings" element={<ProtectedRoute><AdminWeddings /></ProtectedRoute>} />
-            <Route path="/admin/reviews" element={<ProtectedRoute><AdminReviews /></ProtectedRoute>} />
-            <Route path="/admin/testimonials" element={<Navigate to="/admin/reviews" replace />} />
-            <Route path="/admin/packages" element={<ProtectedRoute><AdminPackages /></ProtectedRoute>} />
-            <Route path="/admin/inquiries" element={<ProtectedRoute><AdminInquiries /></ProtectedRoute>} />
-            <Route path="/admin/settings" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />
+                {/* Admin - login is public, everything else requires a token */}
+                <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+                <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+                <Route path="/admin/reset-password/:token" element={<AdminResetPassword />} />
+                <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+                <Route path="/admin/home-content" element={<ProtectedRoute><AdminHomeContent /></ProtectedRoute>} />
+                <Route path="/admin/glimpse" element={<ProtectedRoute><AdminGlimpse /></ProtectedRoute>} />
+                <Route path="/admin/about-story" element={<ProtectedRoute><AdminAboutStory /></ProtectedRoute>} />
+                <Route path="/admin/banner" element={<ProtectedRoute><AdminBanner /></ProtectedRoute>} />
+                <Route path="/admin/gallery" element={<ProtectedRoute><AdminGallery /></ProtectedRoute>} />
+                <Route path="/admin/weddings" element={<ProtectedRoute><AdminWeddings /></ProtectedRoute>} />
+                <Route path="/admin/reviews" element={<ProtectedRoute><AdminReviews /></ProtectedRoute>} />
+                <Route path="/admin/testimonials" element={<Navigate to="/admin/reviews" replace />} />
+                <Route path="/admin/packages" element={<ProtectedRoute><AdminPackages /></ProtectedRoute>} />
+                <Route path="/admin/inquiries" element={<ProtectedRoute><AdminInquiries /></ProtectedRoute>} />
+                <Route path="/admin/settings" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />
 
-            {/* Legacy standalone service detail pages (unrelated to the
-                removed dynamic Services section/admin CRUD) */}
-            <Route path="/services/weddingp" element={<WeddingPhotograpgy />} />
-            <Route path="/services/cinematic" element={<CinematicVideography />} />
-            <Route path="/services/prewedshoots" element={ <PreWeddingShoots />} />
-            <Route path="/services/droneCover" element={ <DroneCover />} />
-            <Route path="*" element={<div className="min-h-screen bg-[#050505] px-6 py-32 text-center text-white"><h1 className="font-serif text-5xl">Page not found.</h1><p className="mt-4 text-sm text-white/45">The page you requested does not exist.</p></div>} />
-          </Routes>
+                {/* Legacy standalone service detail pages (unrelated to the
+                    removed dynamic Services section/admin CRUD) */}
+                <Route path="/services/weddingp" element={<WeddingPhotography />} />
+                <Route path="/services/cinematic" element={<CinematicVideography />} />
+                <Route path="/services/prewedshoots" element={<PreWeddingShoots />} />
+                <Route path="/services/droneCover" element={<DroneCover />} />
+
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </div>
+          </Suspense>
 
           {!isAdminRoute && <Navbar />}
         </>

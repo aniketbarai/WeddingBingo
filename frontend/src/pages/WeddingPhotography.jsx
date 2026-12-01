@@ -8,6 +8,7 @@ import {
   Check,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { usePageSeo } from "../seo/useSeo";
 
 
 const galleryImages = [
@@ -68,6 +69,7 @@ const packages = [
 ];
 
 const WeddingPhotographyPage = () => {
+  usePageSeo("/services/weddingp");
   return (
     <div className="bg-[#050505] text-white overflow-hidden">
 
@@ -77,7 +79,9 @@ const WeddingPhotographyPage = () => {
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&q=80"
-            alt="Wedding"
+            alt="Bride and groom portrait at a wedding"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover opacity-40"
           />
 

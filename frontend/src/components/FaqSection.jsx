@@ -1,44 +1,7 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { FAQ_DATA } from "../seo/faq";
 
-const FAQ_DATA = [
-  {
-    id: 1,
-    category: "Weddings",
-    question: "Why should we choose you?",
-    answer: "We treat every wedding as a timeless cinematic masterpiece. With over 8 years of experience capturing elite celebrations across 14 countries, our editorial approach blends authentic documentative moments with fine-art portraiture. We don't just take photographs; we craft legacy family heirlooms that evoke emotion for generations."
-  },
-  {
-    id: 2,
-    category: "Weddings",
-    question: "How is your work different from others?",
-    answer: "Our signature aesthetic balances painterly natural lighting with candid emotional depth. Unlike traditional photography teams that construct stiff poses, we work unobtrusively, capturing raw, organic interactions while offering discreet artistic direction during portraits to ensure you look effortlessly luminous."
-  },
-  {
-    id: 3,
-    category: "Logistics",
-    question: "Do you cover destination weddings?",
-    answer: "Absolutely. Over 60% of our annual commissions take place outside our home region—from Italian villas and French châteaux to coastal Mexican estates. We manage all travel, logistical planning, and equipment transportation seamlessly, requiring zero stress on your end."
-  },
-  {
-    id: 4,
-    category: "Logistics",
-    question: "How many people will come for my wedding?",
-    answer: "Our team scale is carefully tailored to your celebration's scope and guest list. A standard multi-day luxury wedding typically features 2 lead photographers, 2 cinematic cinematographers, and 1 dedicated drone operator/assistant to ensure every perspective is captured without feeling intrusive."
-  },
-  {
-    id: 5,
-    category: "Pricing",
-    question: "How are your services priced?",
-    answer: "Every wedding is unique. Our custom collections begin at $6,500 for single-day local celebrations and scale depending on travel scope, multi-day itineraries, custom-bound fine art albums, and drone cinematography. Contact us directly for a bespoke quote tailored precisely to your timeline."
-  },
-  {
-    id: 6,
-    category: "Logistics",
-    question: "What are your delivery timelines?",
-    answer: "You will receive a curated 'Sneak Peek' gallery of 40–60 fully edited high-resolution images within 72 hours of your wedding day to share with loved ones. Your complete online gallery and cinematic film trailer are delivered within 6 to 8 weeks."
-  }
-];
 
 export default function FAQAccordion() {
   const [openId, setOpenId] = useState(null);
@@ -49,10 +12,8 @@ export default function FAQAccordion() {
 
   return (
     <div className="min-h-screen bg-white text-[#2C2723] font-serif transition-colors duration-300">
-      {/* Google Fonts Import */}
+      {/* Brand typography — the webfonts themselves load from index.html */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap');
-        
         .font-serif {
           font-family: 'Cormorant Garamond', Georgia, serif;
         }
@@ -76,15 +37,15 @@ export default function FAQAccordion() {
       `}</style>
 
       {/* Main Content Section */}
-      <main className="max-w-4xl mx-auto px-6 py-20 md:py-28">
+      <section aria-labelledby="faq-heading" className="max-w-4xl mx-auto px-6 py-20 md:py-28">
         {/* Title Header */}
         <header className="text-center mb-16 md:mb-24">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-light tracking-wide text-[#2C2723]">
+          <h2 id="faq-heading" className="text-4xl md:text-5xl lg:text-6xl font-light tracking-wide text-[#2C2723]">
             Confused?{" "}
             <span className="italic text-[#6E5F3B] font-normal custom-underline">
               We’ve Got the Answers!
             </span>
-          </h1>
+          </h2>
         </header>
 
         {/* Accordion Container */}
@@ -134,7 +95,7 @@ export default function FAQAccordion() {
             );
           })}
         </div>
-      </main>
+      </section>
     </div>
   );
 }

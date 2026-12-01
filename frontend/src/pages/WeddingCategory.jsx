@@ -21,6 +21,7 @@ export default function WeddingCategory() {
       heroImage="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop"
       intro="From the first ritual to the last dance, we document the full arc of your wedding day — the nerves, the tears, the laughter, and everything in between. No two weddings look the same, and neither should the photographs."
       media={media}
+      seoPath="/wedding"
     />
   );
 }

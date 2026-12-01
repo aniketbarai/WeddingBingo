@@ -2,8 +2,13 @@
   "name": "Wedding Bingo",
   "short_name": "Wedding Bingo",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#050505",
   "theme_color": "#050505",
-  "description": "Cinematic wedding stories and celebration experiences."
+  "description": "Cinematic wedding photography, films and pre-wedding shoots by Wedding Bingo.",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
 }
