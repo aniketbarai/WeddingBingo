@@ -9,6 +9,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { usePageSeo } from "../seo/useSeo";
 
 const dynamicShowcase = [
   {
@@ -111,6 +112,7 @@ const fadeInUpVariant = {
 };
 
 const DroneCover = () => {
+  usePageSeo("/services/droneCover");
   return (
     <div className="bg-[#050505] text-white antialiased selection:bg-[#C6A75E]/30 selection:text-[#C6A75E]">
       
@@ -119,7 +121,9 @@ const DroneCover = () => {
         <div className="absolute inset-0 z-0">
           <img
             src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1600&q=80"
-            alt="Cinematic Aerial Horizon Landscape"
+            alt="Aerial horizon filmed from a drone for a wedding film"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover opacity-25 scale-105 animate-[subtle-zoom_20s_infinite_alternate]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-[#050505]/60 to-[#050505]" />

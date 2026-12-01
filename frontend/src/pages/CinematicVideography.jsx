@@ -8,6 +8,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { usePageSeo } from "../seo/useSeo";
 
 const showcaseVideos = [
   {
@@ -74,6 +75,7 @@ const packages = [
 ];
 
 const CinematicVideography = () => {
+  usePageSeo("/services/cinematic");
   return (
     <div className="bg-[#050505] text-white overflow-hidden">
 
@@ -84,7 +86,9 @@ const CinematicVideography = () => {
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1800&q=80"
-            alt="Videography"
+            alt="Cinematic wedding videography still"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover opacity-40"
           />
 

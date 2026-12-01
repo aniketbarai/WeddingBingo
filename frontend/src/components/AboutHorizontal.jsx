@@ -151,10 +151,10 @@ export default function AboutHorizontal() {
               <span className="mb-1 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.4em] text-[#C6A75E]">
                 {story.slide1.eyebrow}
               </span>
-              <h1 className="mb-2 text-2xl font-light tracking-tight">
+              <h2 className="mb-2 text-2xl font-light tracking-tight">
                 <span className="mr-2 font-serif italic text-[#C6A75E]">Meet</span>
                 {story.slide1.heading}
-              </h1>
+              </h2>
               <p className="mb-4 text-xs font-light leading-relaxed text-neutral-400">
                 {story.slide1.text}
               </p>
@@ -246,10 +246,10 @@ export default function AboutHorizontal() {
                   <span className="h-[1px] w-8 bg-[#C6A75E]" />
                   {story.slide1.eyebrow}
                 </span>
-                <h1 className="mb-6 text-5xl lg:text-7xl font-light tracking-tight">
+                <h2 className="mb-6 text-5xl lg:text-7xl font-light tracking-tight">
                   <span className="mr-3 font-serif italic text-[#C6A75E]">Meet</span>
                   {story.slide1.heading}
-                </h1>
+                </h2>
                 <p className="mb-8 max-w-xl text-base font-light leading-relaxed text-neutral-400">
                   {story.slide1.text}
                 </p>

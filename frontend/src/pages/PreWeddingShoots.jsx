@@ -9,6 +9,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { usePageSeo } from "../seo/useSeo";
 
 
 const locations = [
@@ -109,6 +110,7 @@ const fadeInUpVariant = {
 };
 
 const PreWeddingShoots = () => {
+  usePageSeo("/services/prewedshoots");
   return (
     <div className="bg-[#050505] text-white antialiased selection:bg-[#C6A75E]/30 selection:text-[#C6A75E]">
       
@@ -117,7 +119,9 @@ const PreWeddingShoots = () => {
         <div className="absolute inset-0 z-0">
           <img
             src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1600&q=80"
-            alt="Editorial Pre-Wedding Concept"
+            alt="Editorial pre-wedding couple portrait"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover opacity-30 scale-105 animate-[subtle-zoom_25s_infinite_alternate]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-[#050505]/50 to-[#050505]" />

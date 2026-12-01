@@ -113,9 +113,12 @@ const LandingPage = () => {
       {/* Parallax Background (ORIGINAL IMAGE PRESERVED) */}
       <motion.div style={{ y: yBg, scale: scaleBg }} className="absolute inset-0 h-full w-full">
         <img
-          rel="preload"
           src={hero.backgroundImage}
-          alt="Wedding"
+          alt="Pre-wedding couple photographed through a diamond frame on a beach at sunset"
+          width={1920}
+          height={1080}
+          fetchPriority="high"
+          decoding="async"
           className="h-[120%] w-full object-cover object-center"
         />
         {/* Multi-Layer Overlay Gradient for Text Contrast */}

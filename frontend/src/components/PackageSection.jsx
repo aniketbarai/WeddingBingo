@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { api } from "../api/client.js";
+import { usePageSeo } from "../seo/useSeo";
 
 // Upsell add-ons — not tied to a booking or a specific package, so these
 // stay as studio-wide pricing copy rather than a database record.
@@ -15,6 +16,7 @@ const addons = [
 const TABS = ["photo", "video", "complete"];
 
 export default function PackagesSection() {
+  usePageSeo("/packages");
   const [activeTab, setActiveTab] = useState("photo");
   const [packages, setPackages] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | ready | error
@@ -53,14 +55,14 @@ export default function PackagesSection() {
           >
             Invest in Memories
           </motion.span>
-          <motion.h2
+          <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8 }}
             className="text-5xl md:text-7xl font-extralight tracking-tighter mb-6"
           >
             Bespoke <span className="italic font-serif text-[#C6A75E]">Collections.</span>
-          </motion.h2>
+          </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : {}}

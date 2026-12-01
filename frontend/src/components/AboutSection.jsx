@@ -184,7 +184,7 @@ export default function AboutSection() {
         aria-hidden="true"
         className="pointer-events-none absolute top-8 left-4 select-none opacity-[0.03] sm:top-12 sm:left-10"
       >
-        <h1 className="font-serif text-[28vw] md:text-[22vw] italic leading-none">Est. 2024</h1>
+        <p className="font-serif text-[28vw] md:text-[22vw] italic leading-none">Est. 2024</p>
       </div>
 
       <div className="sticky top-0 flex h-screen min-h-[600px] items-center overflow-hidden">

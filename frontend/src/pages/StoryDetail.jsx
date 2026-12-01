@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
 import Footer from "../components/Footer";
 import { api } from "../api/client";
+import { useSeo } from "../seo/useSeo";
+import { SITE, abs } from "../seo/site";
 
 export default function StoryDetail() {
   const { slug } = useParams();
@@ -38,6 +40,79 @@ export default function StoryDetail() {
   }, [slug]);
 
   const gallery = story?.media?.map((m) => m.url) || [];
+
+  // Per-story metadata: the Wedding document already carries optional
+  // seoTitle / metaDescription fields, with a sensible fallback built from
+  // the couple's names and location.
+  const seo = useMemo(() => {
+    if (notFound) {
+      return {
+        title: "Story not found | Wedding Bingo",
+        description: "This couple's story is not available. Browse the full gallery of wedding stories instead.",
+        robots: "noindex, follow",
+        canonicalPath: null,
+        jsonLd: [],
+      };
+    }
+    if (!story) return null;
+
+    const subject = [story.coupleNames, story.location].filter(Boolean).join(" · ");
+    const fallbackTitle = subject
+      ? `${subject} — Wedding Story | ${SITE.name}`
+      : `Wedding Story | ${SITE.name}`;
+    const title = (story.seoTitle || "").trim() || fallbackTitle;
+    const description =
+      (story.metaDescription || "").trim() ||
+      (story.description || "").trim().slice(0, 158) ||
+      SITE.defaultDescription;
+    const canonicalPath = `/gallery/story/${slug}`;
+    const base = SITE.url;
+
+    return {
+      title: title.length > 65 ? `${subject || "Wedding Story"} | ${SITE.name}` : title,
+      description,
+      canonicalPath,
+      image: story.coverImage || SITE.image,
+      imageAlt: story.coverImage
+        ? `${story.coupleNames} wedding photograph`
+        : SITE.imageAlt,
+      ogType: "article",
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "CreativeWork",
+          "@id": `${abs(canonicalPath, base)}#story`,
+          name: subject || story.coupleNames,
+          headline: subject || story.coupleNames,
+          description,
+          url: abs(canonicalPath, base),
+          ...(story.coverImage ? { image: [story.coverImage] } : {}),
+          ...(story.weddingDate ? { datePublished: new Date(story.weddingDate).toISOString() } : {}),
+          ...(story.location
+            ? { locationCreated: { "@type": "Place", name: story.location } }
+            : {}),
+          isPartOf: { "@id": `${abs("/", base)}#website` },
+          publisher: { "@id": `${abs("/", base)}#organization` },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: abs("/", base) },
+            { "@type": "ListItem", position: 2, name: "Gallery", item: abs("/gallery", base) },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: story.coupleNames,
+              item: abs(canonicalPath, base),
+            },
+          ],
+        },
+      ],
+    };
+  }, [story, notFound, slug]);
+
+  useSeo(seo);
 
   useEffect(() => {
     if (!story || selectedIndex === null) return undefined;

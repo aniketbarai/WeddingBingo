@@ -4,23 +4,82 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#050505" />
-    <meta name="description" content="Wedding Bingo creates cinematic wedding photography, videography, pre-wedding shoots, and unforgettable celebration experiences." />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <!-- Resource hints: media + brand fonts are the heaviest third parties -->
+    <link rel="preconnect" href="https://ik.imagekit.io" />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.png" type="image/x-icon" />
+
+    <!--seo:start-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+    />
+    <!-- LCP image is the hero frame; start fetching it before JS boots -->
+    <link
+      rel="preload"
+      as="image"
+      href="https://ik.imagekit.io/weddingbingo/wb_hero.jpg"
+      fetchpriority="high"
+    />
+
+    <title>Wedding Bingo | Cinematic Wedding Photography &amp; Films</title>
+    <meta
+      name="description"
+      content="Luxury wedding photography and cinematic wedding films — candid ceremonies, destination celebrations and pre-wedding shoots documented with intent."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://weddingbingoun.netlify.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Wedding Bingo" />
-    <meta property="og:title" content="Wedding Bingo | Cinematic Wedding Stories" />
-    <meta property="og:description" content="Cinematic wedding photography, films, and celebration experiences crafted with intention." />
+    <meta property="og:title" content="Wedding Bingo | Cinematic Wedding Photography &amp; Films" />
+    <meta
+      property="og:description"
+      content="Luxury wedding photography and cinematic wedding films — candid ceremonies, destination celebrations and pre-wedding shoots documented with intent."
+    />
     <meta property="og:url" content="https://weddingbingoun.netlify.app/" />
+    <meta property="og:image" content="https://ik.imagekit.io/weddingbingo/wb_hero.jpg" />
+    <meta
+      property="og:image:alt"
+      content="Pre-wedding couple photographed through a diamond frame on a beach at sunset"
+    />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Wedding Bingo | Cinematic Wedding Stories" />
-    <meta name="twitter:description" content="Cinematic wedding photography, films, and celebration experiences crafted with intention." />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="shortcut icon" href="/favicon.png" type="image/x-icon">
-    <title>Wedding Bingo | Cinematic Wedding Stories</title>
+    <meta name="twitter:title" content="Wedding Bingo | Cinematic Wedding Photography &amp; Films" />
+    <meta
+      name="twitter:description"
+      content="Luxury wedding photography and cinematic wedding films — candid ceremonies, destination celebrations and pre-wedding shoots documented with intent."
+    />
+    <meta name="twitter:image" content="https://ik.imagekit.io/weddingbingo/wb_hero.jpg" />
+    <!--seo:end-->
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="background: #050505; color: #f4f4f4; padding: 48px 24px; font-family: Georgia, serif">
+        <h1 style="font-size: 28px; margin: 0 0 12px">Wedding Bingo — cinematic wedding photography and films</h1>
+        <p style="max-width: 46rem; line-height: 1.7; color: #bdbdbd; margin: 0 0 20px">
+          Wedding Bingo is a wedding photography and film studio documenting ceremonies,
+          receptions, destination celebrations and pre-wedding shoots. This site uses JavaScript for
+          its galleries; the pages below work without it.
+        </p>
+        <ul style="line-height: 2; list-style: none; padding: 0; margin: 0">
+          <li><a style="color: #c6a75e" href="/gallery">Wedding photo gallery and couple stories</a></li>
+          <li><a style="color: #c6a75e" href="/packages">Wedding photography packages</a></li>
+          <li><a style="color: #c6a75e" href="/wedding">Wedding photography</a></li>
+          <li><a style="color: #c6a75e" href="/pre-wedding">Pre-wedding shoots</a></li>
+          <li><a style="color: #c6a75e" href="/films">Cinematic wedding films</a></li>
+          <li><a style="color: #c6a75e" href="/about">About the studio</a></li>
+          <li><a style="color: #c6a75e" href="/testimonials">Couple testimonials</a></li>
+          <li><a style="color: #c6a75e" href="/contact">Contact and availability</a></li>
+        </ul>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

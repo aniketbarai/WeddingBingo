@@ -26,6 +26,15 @@ const SOCIAL_LINKS = [
   },
 ];
 
+// Secondary service pages that are linked from nowhere else in the UI.
+// Linking them here keeps them crawlable instead of orphaned.
+const SERVICE_LINKS = [
+  { name: "Wedding Photography", link: "/services/weddingp" },
+  { name: "Cinematic Videography", link: "/services/cinematic" },
+  { name: "Pre-Wedding Shoots", link: "/services/prewedshoots" },
+  { name: "Drone Coverage", link: "/services/droneCover" },
+];
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -121,6 +130,24 @@ export default function Footer() {
                   Documenting love stories locally and globally.
                 </p>
               </div>
+
+              <nav aria-label="Services" className="mt-8">
+                <h4 className="text-[10px] font-black uppercase tracking-[0.35em] text-[#C6A75E] mb-4">
+                  Services
+                </h4>
+                <ul className="space-y-2.5">
+                  {SERVICE_LINKS.map((item) => (
+                    <li key={item.link}>
+                      <Link
+                        to={item.link}
+                        className="text-gray-500 hover:text-white transition-colors text-xs font-light"
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
           </div>
 
@@ -144,6 +171,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
             <Link
               to="/admin/login"
+              rel="nofollow"
               className="group flex items-center gap-2 text-[10px] text-gray-400 hover:text-[#C6A75E] transition-all uppercase tracking-[0.2em] font-bold border border-white/10 hover:border-[#C6A75E]/40 rounded-full px-4 py-2 bg-white/[0.01] hover:bg-white/[0.04]"
             >
               <ShieldCheck size={14} className="text-gray-500 group-hover:text-[#C6A75E] transition-colors" />

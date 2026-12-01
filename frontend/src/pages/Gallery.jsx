@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import { Link } from "react-router-dom";
 import Footer from "../components/Footer";
 import { api } from "../api/client";
+import { usePageSeo } from "../seo/useSeo";
 
 /* ---------------------------------------------------------------------- */
 /* Hero: full height/width image + overlaid title                        */
@@ -37,7 +38,11 @@ function GalleryHero() {
       >
         <img
           src={HERO_IMAGE_URL}
-          alt="Gallery Hero Background"
+          alt="Collage of wedding photographs from the Wedding Bingo gallery"
+          width={2000}
+          height={1333}
+          fetchPriority="high"
+          decoding="async"
           className="h-[80vh] mt-[12vh] w-full object-cover object-center"
         />
       </motion.div>
@@ -274,6 +279,7 @@ export function GeneralGallerySection({ images, loading }) {
                 whileHover={{ scale: 1.15, rotate: 90 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setSelectedImage(null)}
+                aria-label="Close image viewer"
                 className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-sm text-white transition-colors hover:bg-black/80"
               >
                 ✕
@@ -422,6 +428,7 @@ function StoriesSection({ stories, loading }) {
 /* Main Component                                                         */
 /* ---------------------------------------------------------------------- */
 export default function Gallery() {
+  usePageSeo("/gallery");
   const [stories, setStories] = useState([]);
   const [images, setImages] = useState([]);
   const [loadingStories, setLoadingStories] = useState(true);
@@ -449,9 +456,11 @@ export default function Gallery() {
 
   return (
     <div className="bg-[#FAF8F5] text-[#2B261F] selection:bg-[#B89647]/20 selection:text-[#2B261F]">
-      <GalleryHero />
-      <GeneralGallerySection images={images} loading={loadingImages} />
-      <StoriesSection stories={stories} loading={loadingStories} />
+      <main>
+        <GalleryHero />
+        <GeneralGallerySection images={images} loading={loadingImages} />
+        <StoriesSection stories={stories} loading={loadingStories} />
+      </main>
       <Footer />
     </div>
   );

@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { api } from "../api/client.js";
+import { usePageSeo } from "../seo/useSeo";
 
-export default function TestimonialSection() {
+export default function TestimonialSection({ asPage = false }) {
+  // Only claim the full page metadata when this is the /testimonials route,
+  // not when the same section is rendered inside the homepage.
+  usePageSeo(asPage ? "/testimonials" : null);
   const [testimonials, setTestimonials] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | ready | error
 
@@ -44,9 +48,15 @@ export default function TestimonialSection() {
           <span className="mb-3 block text-[10px] font-semibold uppercase tracking-[0.5em] text-[#C6A75E]">
             Testimonials
           </span>
-          <h2 className="font-serif text-3xl font-light italic leading-tight text-slate-900 sm:text-4xl md:text-5xl">
-            Words from couples.
-          </h2>
+          {asPage ? (
+            <h1 className="font-serif text-3xl font-light italic leading-tight text-slate-900 sm:text-4xl md:text-5xl">
+              Words from couples.
+            </h1>
+          ) : (
+            <h2 className="font-serif text-3xl font-light italic leading-tight text-slate-900 sm:text-4xl md:text-5xl">
+              Words from couples.
+            </h2>
+          )}
         </motion.div>
       </div>
 

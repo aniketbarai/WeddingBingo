@@ -1,0 +1,10 @@
+# Wedding Bingo — SPA fallbacks (Netlify).
+# Every public page is prerendered to its own .html file by scripts/prerender.mjs
+# so it is served with a 200 and the correct <head>. Only routes that are
+# rendered on demand need a rewrite; unknown URLs fall through to 404.html,
+# which Netlify serves with a real 404 status.
+
+/gallery/story     /gallery/story/index.html   200
+/gallery/story/*   /gallery/story/index.html   200
+/admin             /admin/index.html           200
+/admin/*           /admin/index.html           200
