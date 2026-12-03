@@ -1,0 +1,170 @@
+# CI — lint, build, and smoke checks for frontend + backend, with gated deploys.
+#
+# Architecture detected in this repo:
+#   - Frontend: React 19 + Vite 6 (frontend/), npm, Node 22.
+#     Scripts: lint (eslint), build (vite + prerender), check:seo, check:routing.
+#   - Backend: Express 5 + Mongoose (backend/), ESM, npm, Node 22.
+#     No lint/test scripts (backend `npm test` is a placeholder that exits 1,
+#     so it is intentionally NOT run here). Verified via node --check + an
+#     import smoke test of app.js (no DB needed).
+#   - Hosting: backend on Render (render.yaml), frontend on Vercel (vercel.json).
+#
+# Deploy model:
+#   - By default this workflow only validates. Vercel/Render Git integrations
+#     auto-deploy on push to main (leave the deploy secrets unset).
+#   - To deploy from GitHub Actions instead (only after green checks), set the
+#     deploy secrets below AND disable auto-deploy in Vercel/Render to avoid
+#     double deploys. Deploy runs only on push to main — never on PRs, so fork
+#     PRs can never trigger a deploy.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Least-privilege token: CI only reads the repo (deploys use their own tokens).
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same branch/PR to save minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  frontend:
+    name: Frontend (lint, build, SEO/routing checks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint (ESLint)
+        # Non-blocking for now: the codebase has 22 pre-existing lint errors
+        # (unused imports/vars, empty catch blocks, react-hooks/set-state-in-
+        # effect). Fix them, then remove `continue-on-error` to enforce.
+        # See docs/github-actions.md.
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Build (Vite + prerender)
+        run: npm run build
+
+      - name: SEO smoke test
+        run: npm run check:seo
+
+      - name: Routing smoke test
+        run: npm run check:routing
+
+  backend:
+    name: Backend (install + smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Syntax check (all JS)
+        run: |
+          set -euo pipefail
+          # node --check validates ESM syntax without executing the files.
+          find . -path ./node_modules -prune -o -name '*.js' -type f -print0 \
+            | xargs -0 -n1 node --check
+          echo "All backend JS files pass syntax check."
+
+      - name: Smoke test (import app without DB)
+        # app.js does not connect to MongoDB at import time (server.js does),
+        # so this proves the module graph loads without any env or database.
+        run: node --input-type=module -e "import('./app.js').then(() => console.log('Backend app imports OK')).catch((e) => { console.error(e); process.exit(1); })"
+
+  deploy:
+    name: Deploy (Render + Vercel)
+    needs: [frontend, backend]
+    # Push to main only. Pull requests (including from forks) never deploy.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Deploy backend to Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RENDER_DEPLOY_HOOK_URL:-}" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_URL not set — skipping Render deploy (platform auto-deploy remains active)."
+            exit 0
+          fi
+          echo "Triggering Render deploy hook..."
+          # The hook URL contains a token; never print it.
+          HTTP_CODE="$(curl -s -o /tmp/render-resp.txt -w "%{http_code}" -X POST "$RENDER_DEPLOY_HOOK_URL")"
+          if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+            echo "Render deploy triggered (HTTP $HTTP_CODE)."
+          else
+            echo "::error::Render deploy hook returned HTTP $HTTP_CODE."
+            cat /tmp/render-resp.txt || true
+            exit 1
+          fi
+          rm -f /tmp/render-resp.txt
+
+      - name: Deploy frontend to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ] || [ -z "${VERCEL_ORG_ID:-}" ] || [ -z "${VERCEL_PROJECT_ID:-}" ]; then
+            echo "::notice::Vercel secrets not set — skipping Vercel deploy (platform auto-deploy remains active)."
+            exit 0
+          fi
+          npm install -g vercel@latest
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"

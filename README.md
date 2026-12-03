@@ -34,3 +34,11 @@ This will start the backend on port 5000 and frontend on port 5173.
 - Image gallery with like/click tracking
 - Contact form with email notifications
 - Admin email notifications for inquiries
+
+## CI/CD, Backups & Monitoring
+
+GitHub Actions workflows in `.github/workflows/` provide continuous integration
+(frontend lint/build/SEO/routing checks + backend smoke tests), daily MongoDB
+Atlas backups (30-day retention), and 15-minute uptime monitoring. See
+[docs/github-actions.md](docs/github-actions.md) for required secrets/variables,
+setup steps, manual testing, and troubleshooting.

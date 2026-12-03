@@ -1,0 +1,181 @@
+# Uptime Monitoring — frontend + backend health, every 15 minutes.
+#
+# Checks (each retried up to 3 times with backoff):
+#   1. Frontend homepage        → HTTP 200 + expected content.
+#   2. Backend /health          → HTTP 200 + JSON {"status":"ok"}.
+#   3. Backend data API         → GET /api/images returns HTTP 200
+#      (proves the DB path works; /health alone is only a liveness check).
+#
+# URLs come from repository variables (Settings → Secrets and variables →
+# Variables) with production defaults baked in, so the workflow works with no
+# configuration and can be repointed without editing this file:
+#   FRONTEND_URL  (default https://weddingbingoun.netlify.app)
+#   BACKEND_URL   (default https://weddingbingo-api.onrender.com)
+#
+# The workflow fails if any service is still unavailable after retries.
+# No checkout step: this job only performs HTTP checks.
+# Note: Render free-tier instances sleep when idle; the 60s backend timeout
+# plus retries absorb the cold-start delay.
+
+name: Uptime Monitoring
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+# Least-privilege token: this workflow only reads (nothing to push).
+permissions:
+  contents: read
+
+# Avoid overlapping monitor runs; queue instead of cancelling a live check.
+concurrency:
+  group: uptime-monitoring
+  cancel-in-progress: false
+
+env:
+  FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+  BACKEND_URL: ${{ vars.BACKEND_URL }}
+
+jobs:
+  uptime:
+    name: Check frontend + backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve service URLs
+        id: urls
+        run: |
+          FRONTEND="${FRONTEND_URL:-https://weddingbingoun.netlify.app}"
+          BACKEND="${BACKEND_URL:-https://weddingbingo-api.onrender.com}"
+          FRONTEND="${FRONTEND%/}"
+          BACKEND="${BACKEND%/}"
+          echo "frontend=$FRONTEND" >> "$GITHUB_OUTPUT"
+          echo "backend=$BACKEND" >> "$GITHUB_OUTPUT"
+          echo "Frontend URL: $FRONTEND"
+          echo "Backend URL:  $BACKEND"
+
+      - name: Check frontend homepage
+        id: frontend
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          URL="${{ steps.urls.outputs.frontend }}"
+          MAX_TIME=30
+          MAX_ATTEMPTS=3
+          DELAY=10
+          attempt=1
+          ok=0
+          while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
+            echo "Attempt $attempt/$MAX_ATTEMPTS: GET $URL"
+            http_code="$(curl -s -o /tmp/frontend_body.txt -w "%{http_code}" --max-time "$MAX_TIME" "$URL" || true)"
+            [ -z "$http_code" ] && http_code="000"
+            echo "HTTP $http_code"
+            if [ "$http_code" = "200" ] && grep -q "Wedding Bingo" /tmp/frontend_body.txt; then
+              echo "Frontend OK (HTTP 200, expected content present)."
+              ok=1
+              break
+            fi
+            echo "Check failed (expected HTTP 200 with 'Wedding Bingo' in body)."
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "Retrying in ${DELAY}s..."
+              sleep "$DELAY"
+              DELAY=$((DELAY * 2))
+            fi
+            attempt=$((attempt + 1))
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::Frontend unavailable after $MAX_ATTEMPTS attempts."
+            exit 1
+          fi
+
+      - name: Check backend /health
+        id: backend_health
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          URL="${{ steps.urls.outputs.backend }}/health"
+          MAX_TIME=60
+          MAX_ATTEMPTS=3
+          DELAY=10
+          attempt=1
+          ok=0
+          while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
+            echo "Attempt $attempt/$MAX_ATTEMPTS: GET $URL"
+            http_code="$(curl -s -o /tmp/health_body.txt -w "%{http_code}" --max-time "$MAX_TIME" "$URL" || true)"
+            [ -z "$http_code" ] && http_code="000"
+            echo "HTTP $http_code"
+            if [ "$http_code" = "200" ] && grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' /tmp/health_body.txt; then
+              echo "Backend /health OK (HTTP 200, status ok)."
+              ok=1
+              break
+            fi
+            echo "Check failed (expected HTTP 200 with JSON status ok)."
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "Retrying in ${DELAY}s..."
+              sleep "$DELAY"
+              DELAY=$((DELAY * 2))
+            fi
+            attempt=$((attempt + 1))
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::Backend /health unavailable after $MAX_ATTEMPTS attempts."
+            exit 1
+          fi
+
+      - name: Check backend data API
+        id: backend_data
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          URL="${{ steps.urls.outputs.backend }}/api/images"
+          MAX_TIME=60
+          MAX_ATTEMPTS=3
+          DELAY=10
+          attempt=1
+          ok=0
+          while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
+            echo "Attempt $attempt/$MAX_ATTEMPTS: GET $URL"
+            http_code="$(curl -s -o /tmp/api_body.txt -w "%{http_code}" --max-time "$MAX_TIME" "$URL" || true)"
+            [ -z "$http_code" ] && http_code="000"
+            echo "HTTP $http_code"
+            if [ "$http_code" = "200" ]; then
+              echo "Backend data API OK (HTTP 200)."
+              ok=1
+              break
+            fi
+            echo "Check failed (expected HTTP 200)."
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "Retrying in ${DELAY}s..."
+              sleep "$DELAY"
+              DELAY=$((DELAY * 2))
+            fi
+            attempt=$((attempt + 1))
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::Backend data API unavailable after $MAX_ATTEMPTS attempts."
+            exit 1
+          fi
+
+      - name: Summarize and gate
+        if: always()
+        run: |
+          {
+            echo "## Uptime check"
+            echo ""
+            echo "| Service | Result |"
+            echo "|---|---|"
+            echo "| Frontend | ${{ steps.frontend.outcome }} |"
+            echo "| Backend /health | ${{ steps.backend_health.outcome }} |"
+            echo "| Backend API (/api/images) | ${{ steps.backend_data.outcome }} |"
+            echo ""
+            echo "- Frontend: ${{ steps.urls.outputs.frontend }}"
+            echo "- Backend: ${{ steps.urls.outputs.backend }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.frontend.outcome }}" != "success" ] \
+            || [ "${{ steps.backend_health.outcome }}" != "success" ] \
+            || [ "${{ steps.backend_data.outcome }}" != "success" ]; then
+            echo "::error::One or more services are unavailable. See the check steps above for details."
+            exit 1
+          fi
+          echo "All services available."

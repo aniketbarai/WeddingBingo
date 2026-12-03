@@ -1,0 +1,170 @@
+# Database Backup — MongoDB Atlas (mongodump)
+#
+# Backs up the WeddingBingo MongoDB Atlas cluster on a schedule and on demand.
+# Backups are stored as GitHub Actions artifacts (private to the repo, encrypted
+# at rest by GitHub) with a 30-day default retention. Backup files are never
+# committed to git (see .gitignore: /backup/).
+#
+# Required secret:
+#   MONGODB_URI  — Atlas connection string (mongodb+srv://...).
+#                  The backend also accepts the legacy name MONGO_URI; if that
+#                  is what you have, set MONGODB_URI to the same value.
+#
+# Atlas prerequisites (one-time, in the Atlas dashboard):
+#   1. Network Access: allow the GitHub Actions runner IPs (or 0.0.0.0/0 with
+#      strong auth). GitHub-hosted runners use dynamic IPs, so a restrictive
+#      allowlist will block mongodump. See docs/github-actions.md.
+#   2. Database Access: create a dedicated backup user with the `backup` role
+#      (or readWrite on the weddingbingo database) and use its URI here.
+#
+# Security notes:
+#   - The connection string is only ever passed via Docker --env-file from a
+#     restricted temp file; it is never echoed, and GitHub masks secrets in logs.
+#   - No checkout step: this job needs no repo files, minimizing attack surface.
+
+name: Database Backup
+
+on:
+  schedule:
+    # Daily at 02:00 UTC. Adjust the cron if you need a different cadence.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: "Artifact retention in days (1-90, default 30)"
+        required: false
+        default: "30"
+        type: string
+
+# Least-privilege token: this workflow only reads (nothing to push).
+permissions:
+  contents: read
+
+# Never run two backups at once; queue instead of cancelling a running dump.
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Backup MongoDB Atlas
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate retention input
+        run: |
+          set -euo pipefail
+          RETENTION="${{ inputs.retention_days }}"
+          if [ -z "$RETENTION" ]; then RETENTION="30"; fi
+          case "$RETENTION" in
+            ''|*[!0-9]*)
+              echo "::error::retention_days must be a whole number (got: '$RETENTION')."
+              exit 1
+              ;;
+          esac
+          if [ "$RETENTION" -lt 1 ] || [ "$RETENTION" -gt 90 ]; then
+            echo "::error::retention_days must be between 1 and 90 (got: $RETENTION)."
+            exit 1
+          fi
+          echo "Retention: $RETENTION days"
+
+      - name: Dump MongoDB (mongodump via Docker)
+        id: dump
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+        run: |
+          set -euo pipefail
+          URI="${MONGODB_URI:-$MONGO_URI}"
+          if [ -z "$URI" ]; then
+            echo "::error::No MongoDB connection string configured. Set the MONGODB_URI secret in Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          # Stage the URI in a restricted file for Docker --env-file. Never echo it.
+          umask 077
+          printf 'MONGODB_URI=%s\n' "$URI" > /tmp/mongo.env
+          chmod 600 /tmp/mongo.env
+
+          TS="$(date -u +%Y%m%d-%H%M%S)"
+          mkdir -p backup
+          ARCHIVE="weddingbingo-backup-${TS}.archive.gz"
+          echo "archive=backup/${ARCHIVE}" >> "$GITHUB_OUTPUT"
+          echo "timestamp=${TS}" >> "$GITHUB_OUTPUT"
+          echo "Dumping database to backup/${ARCHIVE} (credentials hidden)..."
+
+          # Single-quoted sh -c keeps the URI out of the host process list;
+          # the container expands $MONGODB_URI from --env-file.
+          docker run --rm \
+            --env-file /tmp/mongo.env \
+            -e ARCHIVE_NAME="$ARCHIVE" \
+            -v "$PWD/backup:/backup" \
+            mongo:7 sh -c 'mongodump --uri="$MONGODB_URI" --archive="/backup/$ARCHIVE_NAME" --gzip'
+
+          echo "mongodump finished."
+
+      - name: Verify backup (size, gzip, restore dry-run)
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+        run: |
+          set -euo pipefail
+          ARCHIVE="${{ steps.dump.outputs.archive }}"
+          ARCHIVE_NAME="$(basename "$ARCHIVE")"
+          if [ ! -s "$ARCHIVE" ]; then
+            echo "::error::Backup archive is missing or empty: $ARCHIVE"
+            exit 1
+          fi
+          SIZE="$(stat -c%s "$ARCHIVE")"
+          echo "Archive size: $SIZE bytes"
+          if [ "$SIZE" -lt 1024 ]; then
+            echo "::error::Archive is suspiciously small (< 1 KB). Backup is likely incomplete."
+            exit 1
+          fi
+          echo "Checking gzip integrity..."
+          gzip -t "$ARCHIVE"
+          echo "gzip integrity OK."
+          # Re-stage the URI defensively (steps share the runner filesystem,
+          # but /tmp may have been cleared between steps).
+          URI="${MONGODB_URI:-$MONGO_URI}"
+          if [ -z "$URI" ]; then
+            echo "::error::No MongoDB connection string configured (MONGODB_URI secret)."
+            exit 1
+          fi
+          umask 077
+          printf 'MONGODB_URI=%s\n' "$URI" > /tmp/mongo.env
+          chmod 600 /tmp/mongo.env
+          echo "Running mongorestore --dryRun (validates the archive without writing)..."
+          docker run --rm \
+            --env-file /tmp/mongo.env \
+            -e ARCHIVE_NAME="$ARCHIVE_NAME" \
+            -v "$PWD/backup:/backup" \
+            mongo:7 sh -c 'mongorestore --archive="/backup/$ARCHIVE_NAME" --gzip --dryRun --uri="$MONGODB_URI"'
+          echo "Backup verified: archive is readable and restorable."
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mongodb-backup-${{ steps.dump.outputs.timestamp }}
+          path: backup/
+          retention-days: ${{ inputs.retention_days || '30' }}
+          if-no-files-found: error
+
+      - name: Remove staged credentials
+        if: always()
+        run: |
+          rm -f /tmp/mongo.env
+          echo "Staged credential file removed."
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "## MongoDB Atlas backup"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Timestamp (UTC) | \`${{ steps.dump.outputs.timestamp }}\` |"
+            echo "| Archive | \`${{ steps.dump.outputs.archive }}\` |"
+            echo "| Retention | ${{ inputs.retention_days || '30' }} days |"
+            echo "| Result | ${{ job.status }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
