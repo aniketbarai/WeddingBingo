@@ -19,6 +19,9 @@ dist-ssr
 .env.*
 !.env.example
 
+# Database backups (stored as GitHub Actions artifacts only)
+/backup/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
