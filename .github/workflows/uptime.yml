@@ -9,8 +9,8 @@
 # URLs come from repository variables (Settings → Secrets and variables →
 # Variables) with production defaults baked in, so the workflow works with no
 # configuration and can be repointed without editing this file:
-#   FRONTEND_URL  (default https://weddingbingoun.netlify.app)
-#   BACKEND_URL   (default https://weddingbingo-api.onrender.com)
+#   FRONTEND_URL  
+#   BACKEND_URL   
 #
 # The workflow fails if any service is still unavailable after retries.
 # No checkout step: this job only performs HTTP checks.
@@ -21,7 +21,7 @@ name: Uptime Monitoring
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 # Least-privilege token: this workflow only reads (nothing to push).
@@ -41,13 +41,13 @@ jobs:
   uptime:
     name: Check frontend + backend
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Resolve service URLs
         id: urls
         run: |
-          FRONTEND="${FRONTEND_URL:-https://weddingbingoun.netlify.app}"
-          BACKEND="${BACKEND_URL:-https://weddingbingo-api.onrender.com}"
+          FRONTEND="${FRONTEND_URL:-https://weddingbingo.in}"
+          BACKEND="${BACKEND_URL:-https://weddingbingo-omxa.onrender.com}"
           FRONTEND="${FRONTEND%/}"
           BACKEND="${BACKEND%/}"
           echo "frontend=$FRONTEND" >> "$GITHUB_OUTPUT"
