@@ -211,7 +211,7 @@ export const PAGES = {
   "/gallery": {
     title: "Wedding Photo Gallery & Couple Stories | Wedding Bingo",
     preloadImage:
-      "https://images.unsplash.com/photo-1645497265284-f2cf176bcb6c?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8Y29sbGFnZSUyMGFsYnVtc3xlbnwwfHwwfHx8MA%3D%3D?auto=format&fit=crop&q=80&w=2000",
+      "https://images.unsplash.com/photo-1645497265284-f2cf176bcb6c?auto=format&fit=crop&q=85&w=2000",
     description:
       "Browse the Wedding Bingo gallery: wedding photography, pre-wedding portraits and full couple stories, from intimate ceremonies to grand celebrations.",
     keywords: ["wedding photography gallery", "wedding photo album", "couple stories"],

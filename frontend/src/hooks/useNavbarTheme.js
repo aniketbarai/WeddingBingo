@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
-const LIGHT_ROUTES = ["/about", "/gallery"];
+// Route tone is the top-of-page fallback; dark heroes on About and Gallery
+// switch to their light sections as the visitor scrolls past the fold.
+const LIGHT_ROUTES = ["/testimonials"];
 const NAV_SAMPLE_Y = 76;
 const SCROLL_THRESHOLD = 18;
 const TOP_VISIBLE_OFFSET = 8;
@@ -90,6 +92,7 @@ export const useNavbarTheme = () => {
     const detectedTone = sectionTone || getThemeFromBackground(sampleY) || routeTone;
     const delta = currentScrollY - lastScrollY.current;
     const directionChanged = Math.sign(delta) !== Math.sign(scrollIntent.current);
+    const navigationHasFocus = Boolean(document.activeElement?.closest?.("[data-navbar-root]"));
 
     if (Math.abs(delta) >= 2) {
       scrollIntent.current = directionChanged ? delta : scrollIntent.current + delta;
@@ -104,7 +107,7 @@ export const useNavbarTheme = () => {
     setHiddenState((current) => {
       let shouldHide = current.pathname === pathname ? current.value : false;
 
-      if (currentScrollY <= TOP_VISIBLE_OFFSET) {
+      if (navigationHasFocus || currentScrollY <= TOP_VISIBLE_OFFSET) {
         shouldHide = false;
         scrollIntent.current = 0;
       } else if (currentScrollY < HIDE_AFTER_Y) {

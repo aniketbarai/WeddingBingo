@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+// eslint-disable-next-line no-unused-vars
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import Footer from "./Footer";
 import { usePageSeo } from "../seo/useSeo";
 
@@ -114,7 +115,6 @@ function Lightbox({ item, onClose, onPrev, onNext }) {
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    setPlaying(true);
     const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft") onPrev();
@@ -126,7 +126,7 @@ function Lightbox({ item, onClose, onPrev, onNext }) {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [item, onClose, onPrev, onNext]);
+  }, [onClose, onPrev, onNext]);
 
   return (
     <div
@@ -190,9 +190,15 @@ export default function CategoryShowcase({ eyebrow, title, tagline, heroImage, i
   const [selectedIndex, setSelectedIndex] = useState(null);
   const selected = selectedIndex === null ? null : media[selectedIndex];
 
-  const close = () => setSelectedIndex(null);
-  const prev = () => setSelectedIndex((i) => (i === null ? 0 : (i - 1 + media.length) % media.length));
-  const next = () => setSelectedIndex((i) => (i === null ? 0 : (i + 1) % media.length));
+  const close = useCallback(() => setSelectedIndex(null), []);
+  const prev = useCallback(
+    () => setSelectedIndex((index) => (index === null ? 0 : (index - 1 + media.length) % media.length)),
+    [media.length],
+  );
+  const next = useCallback(
+    () => setSelectedIndex((index) => (index === null ? 0 : (index + 1) % media.length)),
+    [media.length],
+  );
 
   return (
     <div className="min-h-screen w-full bg-[#050505] text-white">
@@ -231,7 +237,7 @@ export default function CategoryShowcase({ eyebrow, title, tagline, heroImage, i
       </main>
       <Footer />
 
-      {selected && <Lightbox item={selected} onClose={close} onPrev={prev} onNext={next} />}
+      {selected && <Lightbox key={selected.src} item={selected} onClose={close} onPrev={prev} onNext={next} />}
     </div>
   );
 }

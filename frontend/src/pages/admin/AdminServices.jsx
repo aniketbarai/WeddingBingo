@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, ImagePlus, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -17,6 +17,8 @@ function ImageDropzone({ onUploaded, preview, multiple = false }) {
       const formData = new FormData(); formData.append("image", file);
       const { data } = await api.post("/api/admin/services/upload-image", formData, { headers: { "Content-Type": "multipart/form-data" } });
       onUploaded({ url: data.image.url, fileId: data.image.fileId });
+    } catch {
+      // The shared API client reports administrative request failures.
     } finally { setUploading(false); }
   };
   return <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); upload(e.dataTransfer.files?.[0]); }} className={`rounded-2xl border-2 border-dashed p-5 text-center transition ${dragging ? "border-[#C6A75E] bg-[#C6A75E]/10" : "border-white/15 hover:border-white/30"}`}>
@@ -39,16 +41,51 @@ function CanvasBlocks({ blocks, onChange }) {
 }
 
 export default function AdminServices() {
-  const [step, setStep] = useState(1); const [form, setForm] = useState(empty); const [packages, setPackages] = useState([]); const [gallery, setGallery] = useState([]); const [newPackage, setNewPackage] = useState(""); const [saving, setSaving] = useState(false); const [services, setServices] = useState([]); const [editingId, setEditingId] = useState(null);
+  const [step, setStep] = useState(1); const [form, setForm] = useState(empty); const [packages, setPackages] = useState([]); const [gallery, setGallery] = useState([]); const [saving, setSaving] = useState(false); const [services, setServices] = useState([]); const [editingId, setEditingId] = useState(null);
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
-  const load = async () => { try { const [{ data: packageData }, { data: serviceData }, { data: galleryData }] = await Promise.all([api.get("/api/admin/packages", { params: { limit: 100 } }), api.get("/api/admin/services", { params: { limit: 100 } }), api.get("/api/admin/images")]); setPackages(packageData.items || []); setServices(serviceData.items || []); setGallery(galleryData.images || []); } catch {} };
-  useEffect(() => { load(); }, []);
+  const fetchWorkspaceData = useCallback(async () => {
+    const [{ data: packageData }, { data: serviceData }, { data: galleryData }] = await Promise.all([
+      api.get("/api/admin/packages", { params: { limit: 100 } }),
+      api.get("/api/admin/services", { params: { limit: 100 } }),
+      api.get("/api/admin/images"),
+    ]);
+    return {
+      packages: packageData.items || [],
+      services: serviceData.items || [],
+      gallery: galleryData.images || [],
+    };
+  }, []);
+  const applyWorkspaceData = useCallback((data) => {
+    setPackages(data.packages);
+    setServices(data.services);
+    setGallery(data.gallery);
+  }, []);
+  const load = async () => {
+    try {
+      applyWorkspaceData(await fetchWorkspaceData());
+    } catch {
+      // The shared API client reports administrative request failures.
+    }
+  };
+  useEffect(() => {
+    let active = true;
+    fetchWorkspaceData()
+      .then((data) => {
+        if (active) applyWorkspaceData(data);
+      })
+      .catch(() => {
+        // The shared API client reports administrative request failures.
+      });
+    return () => {
+      active = false;
+    };
+  }, [applyWorkspaceData, fetchWorkspaceData]);
   const next = () => { if (step === 1 && (!form.number || !form.title || !form.description || !form.image)) return toast.error("Complete the basic service details and upload an image"); if (step === 2 && (!form.detailHeading || !form.detailSubheading || !form.detailParagraphs.some(Boolean))) return toast.error("Add a heading, subheading, and at least one paragraph"); setStep((value) => Math.min(value + 1, 3)); };
   const addPackage = (item) => { const name = typeof item === "string" ? item : item?.title; const id = typeof item === "string" ? "" : item?._id; if (!name || form.includedPackages.includes(name)) return; setForm((current) => ({ ...current, includedPackages: [...current.includedPackages, name], includedPackageIds: id ? [...current.includedPackageIds, id] : current.includedPackageIds })); };
   const selectedPackageRecords = packages.filter((item) => form.includedPackageIds.includes(item._id));
-  const save = async () => { setSaving(true); try { if (editingId) await api.patch(`/api/admin/services/${editingId}`, { ...form, slug: undefined }); else await api.post("/api/admin/services", { ...form, slug: undefined }); toast.success(editingId ? "Service page updated successfully" : "Service page created successfully"); setForm(empty); setEditingId(null); setStep(1); await load(); } catch {} finally { setSaving(false); } };
+  const save = async () => { setSaving(true); try { if (editingId) await api.patch(`/api/admin/services/${editingId}`, { ...form, slug: undefined }); else await api.post("/api/admin/services", { ...form, slug: undefined }); toast.success(editingId ? "Service page updated successfully" : "Service page created successfully"); setForm(empty); setEditingId(null); setStep(1); await load(); } catch { /* The shared API client reports administrative request failures. */ } finally { setSaving(false); } };
   const editService = (service) => { setForm({ ...empty, ...service, includedPackageIds: service.includedPackageIds || [], pageLayout: { ...empty.pageLayout, ...(service.pageLayout || {}) }, detailParagraphs: service.detailParagraphs?.length ? service.detailParagraphs : [""] }); setEditingId(service._id); setStep(1); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const deleteService = async (id) => { if (!window.confirm("Delete this service page?")) return; await api.delete(`/api/admin/services/${id}`); toast.success("Service deleted"); await load(); };
+  const deleteService = async (id) => { if (!window.confirm("Delete this service page?")) return; try { await api.delete(`/api/admin/services/${id}`); toast.success("Service deleted"); await load(); } catch { /* The shared API client reports administrative request failures. */ } };
   return <section className="min-h-screen bg-[#090909] p-5 text-white md:p-10"><div className="mx-auto max-w-6xl"><div className="mb-8 flex flex-col justify-between gap-4 border-b border-white/10 pb-8 sm:flex-row sm:items-end"><div><p className="text-xs uppercase tracking-[.3em] text-[#c6a75e]">Content studio</p><h1 className="mt-2 font-serif text-4xl">Build a service page</h1><p className="mt-2 text-sm text-white/40">Create the content, choose inclusions, preview the responsive layout, then publish.</p></div><Link to="/admin/dashboard" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white"><ArrowLeft size={16} /> Dashboard</Link></div>
     <div className="mb-8 grid grid-cols-3 gap-2">{["Basics", "Page content", "Preview & publish"].map((label, index) => <button type="button" key={label} onClick={() => editingId ? setStep(index + 1) : index + 1 <= step ? setStep(index + 1) : null} className={`rounded-xl border p-3 text-center text-xs uppercase tracking-widest transition ${step === index + 1 ? "border-[#C6A75E] bg-[#C6A75E]/10 text-[#C6A75E]" : step > index + 1 ? "border-emerald-500/40 text-emerald-400" : "border-white/10 text-white/35"} ${editingId || index + 1 <= step ? "cursor-pointer hover:border-[#C6A75E]/60" : "cursor-default"}`}>{step > index + 1 ? <Check size={14} className="mx-auto mb-1" /> : `${index + 1}.`}<span className="hidden sm:inline"> {label}</span></button>)}</div>
     <div className="rounded-3xl border border-white/10 bg-white/[.03] p-5 sm:p-8">

@@ -1,4 +1,5 @@
 import {
+  // eslint-disable-next-line no-unused-vars
   motion,
   useScroll,
   useTransform,
@@ -475,11 +476,6 @@ function DesktopStory({ highlights }) {
   };
 
   useMotionValueEvent(scrollYProgress, "change", syncActive);
-
-  // Sync again when API data changes the number of chapters
-  useEffect(() => {
-    syncActive(scrollYProgress.get());
-  }, [total]);
 
   const goTo = (index) => {
     const element = containerRef.current;

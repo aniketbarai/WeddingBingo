@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -119,7 +119,7 @@ function AnimatedPortfolioCard({ item, index, onClick }) {
       className={`group relative mb-1 block w-full overflow-hidden break-inside-avoid bg-black text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-700 hover:-translate-y-1 hover:shadow-2xl ${
         isVisible
           ? "opacity-100 translate-y-0 scale-100 rotate-0"
-          : "opacity-0 translate-y-16 scale-80 rotate-1"
+          : "opacity-0 translate-y-16 scale-90 rotate-1"
       }`}
       aria-label={`Open ${item.alt}`}
     >
@@ -188,19 +188,19 @@ export default function HomePortfolio() {
     };
   }, []);
 
-  const closeLightbox = () => setSelectedIndex(null);
-  const showPrevious = () => {
+  const closeLightbox = useCallback(() => setSelectedIndex(null), []);
+  const showPrevious = useCallback(() => {
     setSelectedIndex((current) =>
       current === null
         ? 0
         : (current - 1 + portfolioItems.length) % portfolioItems.length,
     );
-  };
-  const showNext = () => {
+  }, [portfolioItems.length]);
+  const showNext = useCallback(() => {
     setSelectedIndex((current) =>
       current === null ? 0 : (current + 1) % portfolioItems.length,
     );
-  };
+  }, [portfolioItems.length]);
 
   useEffect(() => {
     if (selectedIndex === null) return undefined;
@@ -215,7 +215,7 @@ export default function HomePortfolio() {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [selectedIndex]);
+  }, [closeLightbox, selectedIndex, showNext, showPrevious]);
 
   return (
     <section

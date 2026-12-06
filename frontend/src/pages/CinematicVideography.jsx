@@ -7,6 +7,7 @@ import {
   Check,
   ArrowRight,
 } from "lucide-react";
+// eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { usePageSeo } from "../seo/useSeo";
 

@@ -172,7 +172,6 @@ export default function AdminWeddings() {
         fd.append("image", pending.file);
         fd.append("showInGallery", String(pending.showInGallery));
         if (pending.showInGallery) fd.append("title", active.coupleNames || "");
-        // eslint-disable-next-line no-await-in-loop
         const { data } = await api.post(`/api/admin/weddings/${active._id}/media`, fd, {
           headers: { "Content-Type": "multipart/form-data" },
         });

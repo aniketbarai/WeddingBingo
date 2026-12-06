@@ -1,15 +1,13 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 // eslint-disable-next-line no-unused-vars
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import HomeSocialTab from "../components/HomeSocialTab.jsx";
 
-// Fallback hero content shown until the API responds (or if it's
-// unreachable), so the section never renders empty. Mirrors the site's
-// original 6 alternating sentences, subtitle, background, and CTA.
 const DEFAULT_HERO = {
-  subtitle: "Luxury Wedding Photography that tells your timeless love story.",
+  subtitle: "Luxury wedding photography that tells your timeless love story.",
   ctaLabel: "View Testimonials",
   backgroundImage: "https://ik.imagekit.io/weddingbingo/wb_hero.jpg",
   rotatingPhrases: [
@@ -22,11 +20,70 @@ const DEFAULT_HERO = {
   ],
 };
 
-const colorClass = (color) => (color === "white" ? "text-white" : "text-[#C6A75E]");
+const EASE = [0.22, 1, 0.36, 1];
+
+function TypewriterPhrase({ phrases }) {
+  const reduceMotion = useReducedMotion();
+  const [wordIndex, setWordIndex] = useState(0);
+  const [displayedText, setDisplayedText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const safePhrases = phrases.length ? phrases : DEFAULT_HERO.rotatingPhrases;
+  const safeIndex = wordIndex % safePhrases.length;
+  const currentPhrase = safePhrases[safeIndex] || DEFAULT_HERO.rotatingPhrases[0];
+  const fullText = String(currentPhrase.text || "");
+
+  useEffect(() => {
+    if (reduceMotion || !fullText) return undefined;
+
+    const isAtEnd = !isDeleting && displayedText === fullText;
+    const isAtStart = isDeleting && displayedText.length === 0;
+    const delay = isAtEnd ? 1450 : isAtStart ? 180 : isDeleting ? 30 : 58;
+    const timer = window.setTimeout(() => {
+      if (isAtEnd) {
+        setIsDeleting(true);
+      } else if (isAtStart) {
+        setIsDeleting(false);
+        setWordIndex((current) => (current + 1) % safePhrases.length);
+      } else if (isDeleting) {
+        setDisplayedText(fullText.slice(0, Math.max(0, displayedText.length - 1)));
+      } else {
+        setDisplayedText(fullText.slice(0, displayedText.length + 1));
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [displayedText, fullText, isDeleting, reduceMotion, safePhrases.length]);
+
+  return (
+    <span className="mt-2 block min-h-[2.35em] font-serif italic tracking-tight sm:min-h-[1.75em] md:min-h-[1.35em]">
+      <span
+        aria-hidden="true"
+        className={`inline-block transition-colors duration-500 ${
+          currentPhrase.color === "white" ? "text-white" : "text-[#EAD9A7]"
+        }`}
+      >
+        {reduceMotion ? fullText : displayedText}
+      </span>
+      <span className="sr-only">{fullText}</span>
+      {!reduceMotion && (
+        <motion.span
+          aria-hidden="true"
+          animate={{ opacity: [1, 0] }}
+          transition={{ duration: 0.65, repeat: Infinity, repeatType: "reverse" }}
+          className="ml-1 inline-block font-sans font-extralight text-[#C6A75E]"
+        >
+          |
+        </motion.span>
+      )}
+    </span>
+  );
+}
 
 const LandingPage = () => {
   const { scrollY } = useScroll();
+  const reduceMotion = useReducedMotion();
   const [hero, setHero] = useState(DEFAULT_HERO);
+  const phraseKey = hero.rotatingPhrases.map((phrase) => phrase.text).join("|");
 
   useEffect(() => {
     let active = true;
@@ -35,13 +92,14 @@ const LandingPage = () => {
       .then(({ data }) => {
         const content = data?.content?.hero;
         if (!active || !content) return;
+        const phrases = Array.isArray(content.rotatingPhrases)
+          ? content.rotatingPhrases.filter((phrase) => typeof phrase?.text === "string" && phrase.text.trim())
+          : [];
         setHero({
           subtitle: content.subtitle || DEFAULT_HERO.subtitle,
           ctaLabel: content.ctaLabel || DEFAULT_HERO.ctaLabel,
           backgroundImage: content.backgroundImage || DEFAULT_HERO.backgroundImage,
-          rotatingPhrases: Array.isArray(content.rotatingPhrases) && content.rotatingPhrases.length
-            ? content.rotatingPhrases
-            : DEFAULT_HERO.rotatingPhrases,
+          rotatingPhrases: phrases.length ? phrases : DEFAULT_HERO.rotatingPhrases,
         });
       })
       .catch(() => {
@@ -52,140 +110,140 @@ const LandingPage = () => {
     };
   }, []);
 
-  const WORDS = hero.rotatingPhrases;
+  const yBg = useTransform(scrollY, [0, 600], [0, 140]);
+  const scaleBg = useTransform(scrollY, [0, 600], [1, 1.1]);
+  const opacityText = useTransform(scrollY, [0, 420], [1, 0]);
+  const yText = useTransform(scrollY, [0, 420], [0, -42]);
 
-  // Parallax background, zoom & opacity scroll effects
-  const yBg = useTransform(scrollY, [0, 600], [0, 180]);
-  const scaleBg = useTransform(scrollY, [0, 600], [1, 1.12]);
-  const opacityText = useTransform(scrollY, [0, 350], [1, 0]);
-  const yText = useTransform(scrollY, [0, 350], [0, -50]);
-
-  // Infinite Typewriter State
-  const [wordIndex, setWordIndex] = useState(0);
-  const [displayedText, setDisplayedText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    // Clamp in case WORDS shrank (e.g. right after the API content loads).
-    const safeIndex = wordIndex < WORDS.length ? wordIndex : 0;
-    const currentWordObj = WORDS[safeIndex];
-    const fullText = currentWordObj.text;
-
-    // Typing / Deleting speed timing
-    const typingSpeed = isDeleting ? 30 : 65;
-
-    const timer = setTimeout(() => {
-      if (!isDeleting) {
-        setDisplayedText(fullText.substring(0, displayedText.length + 1));
-        if (displayedText === fullText) {
-          // Pause at the end before erasing
-          setTimeout(() => setIsDeleting(true), 1800);
-        }
-      } else {
-        setDisplayedText(fullText.substring(0, displayedText.length - 1));
-        if (displayedText === "") {
-          setIsDeleting(false);
-          // Advance to next sentence
-          setWordIndex(() => (safeIndex + 1) % WORDS.length);
-        }
-      }
-    }, typingSpeed);
-
-    return () => clearTimeout(timer);
-  }, [displayedText, isDeleting, wordIndex]);
-
-  // Scroll to Testimonials
   const handleScrollToTestimonials = () => {
-    const section = document.getElementById("testimonials");
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById("testimonials")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleScrollDown = () => {
+    document.getElementById("portfolio")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   return (
     <section
       id="home"
       data-navbar-theme="dark"
-      data-scroll
-      data-scroll-speed="-1.3"
-      className="relative min-h-[100dvh] h-screen w-full overflow-hidden bg-black selection:bg-[#C6A75E] selection:text-black"
+      className="hero-grain relative h-screen min-h-[100dvh] w-full overflow-hidden bg-black selection:bg-[#C6A75E] selection:text-black"
     >
-      {/* Parallax Background (ORIGINAL IMAGE PRESERVED) */}
       <motion.div style={{ y: yBg, scale: scaleBg }} className="absolute inset-0 h-full w-full">
-        <img
+        <motion.img
           src={hero.backgroundImage}
           alt="Pre-wedding couple photographed through a diamond frame on a beach at sunset"
           width={1920}
           height={1080}
           fetchPriority="high"
           decoding="async"
+          initial={{ scale: 1.12, opacity: 0, filter: "blur(7px)" }}
+          animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+          transition={{ duration: 1.8, ease: EASE }}
           className="h-[120%] w-full object-cover object-center"
         />
-        {/* Multi-Layer Overlay Gradient for Text Contrast */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/70" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.85)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/65" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(0,0,0,0.04)_0%,rgba(0,0,0,0.76)_75%)]" />
+        <div className="hero-scanline pointer-events-none top-[28%]" />
       </motion.div>
 
-      {/* Soft Gold Radiance Spotlight */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="h-[60vw] w-[60vw] max-w-[500px] max-h-[500px] sm:h-[35vw] sm:w-[35vw] rounded-full bg-[#C6A75E]/15 blur-[90px] sm:blur-[130px]" />
+      <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center overflow-hidden">
+        <div className="hero-orbit" />
+        <div className="hero-ambient h-[52vw] w-[52vw] max-h-[34rem] max-w-[34rem] rounded-full" />
       </div>
 
-      {/* Content Container */}
+      <div className="hero-frame" aria-hidden="true">
+        <span className="hero-frame__corner hero-frame__corner--tl" />
+        <span className="hero-frame__corner hero-frame__corner--tr" />
+        <span className="hero-frame__corner hero-frame__corner--bl" />
+        <span className="hero-frame__corner hero-frame__corner--br" />
+        <span className="absolute left-4 top-4 hidden text-[8px] font-medium uppercase tracking-[0.32em] text-white/60 md:block">
+          WB / 01 — The beginning
+        </span>
+        <span className="absolute bottom-4 right-4 hidden text-[8px] font-medium uppercase tracking-[0.32em] text-white/60 md:block">
+          Moments, made timeless
+        </span>
+      </div>
+
       <motion.div
         style={{ opacity: opacityText, y: yText }}
-        className="relative z-10 flex h-full w-full flex-col items-center justify-center px-4 sm:px-6 md:px-8 text-center"
+        className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 pb-12 pt-16 text-center sm:px-8"
       >
-        {/* Dynamic Heading with Responsive Scaling */}
-        <h1 className="max-w-4xl font-serif text-3xl leading-[1.18] text-white sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-normal tracking-tight">
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.25, ease: EASE }}
+          className="mb-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[8px] font-semibold uppercase tracking-[0.3em] text-[#EAD9A7]/90 sm:text-[10px] sm:tracking-[0.42em]"
+        >
+          <span className="h-px w-7 bg-[#EAD9A7]/60 sm:w-10" />
+          Wedding photography · Film · Stories
+          <span className="h-px w-7 bg-[#EAD9A7]/60 sm:w-10" />
+        </motion.p>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 26, filter: "blur(8px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 1, delay: 0.3, ease: EASE }}
+          className="max-w-5xl font-serif text-4xl font-light leading-[0.98] tracking-[-0.045em] text-white sm:text-5xl md:text-7xl lg:text-[5.8rem] xl:text-[6.5rem]"
+        >
           Capturing Love,
-          {/* ROTATING TYPEWRITER TEXT */}
-          <span className="mt-2 block min-h-[2.5em] sm:min-h-[1.8em] md:min-h-[1.4em] font-serif italic tracking-tight">
-            <span className={`inline-block transition-colors duration-500 ${colorClass(WORDS[wordIndex < WORDS.length ? wordIndex : 0]?.color)}`}>
-              {displayedText}
-            </span>
-            {/* Blinking Cursor */}
+          <TypewriterPhrase key={phraseKey} phrases={hero.rotatingPhrases} />
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
+          className="mt-3 max-w-md text-[13px] font-light leading-relaxed text-white/75 sm:mt-5 sm:max-w-xl sm:text-base md:text-lg"
+        >
+          {hero.subtitle}
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.72, ease: EASE }}
+          className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-9 sm:gap-4"
+        >
+          <button
+            type="button"
+            onClick={handleScrollToTestimonials}
+            className="group relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-full bg-[#EAD9A7] px-6 py-3 text-[9px] font-bold uppercase tracking-[0.22em] text-[#15120c] shadow-[0_12px_40px_rgba(198,167,94,.23)] transition-all duration-500 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_50px_rgba(198,167,94,.3)] active:translate-y-0 sm:px-8 sm:text-[10px]"
+          >
+            <span aria-hidden="true" className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/70 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
+            <span className="relative z-10">{hero.ctaLabel}</span>
+            <ArrowUpRight size={15} className="relative z-10 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </button>
+          <Link
+            to="/gallery"
+            className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/10 px-6 py-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/90 backdrop-blur-sm transition-all duration-500 hover:border-[#EAD9A7]/70 hover:bg-white/10 hover:text-[#EAD9A7] sm:px-7 sm:text-[10px]"
+          >
+            Explore the gallery
+            <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
+        </motion.div>
+
+        <button
+          type="button"
+          onClick={handleScrollDown}
+          aria-label="Scroll to the portfolio"
+          className="group absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[8px] font-semibold uppercase tracking-[0.35em] text-white/65 transition-colors hover:text-[#EAD9A7] sm:bottom-8"
+        >
+          <span>Scroll to explore</span>
+          <span className="grid size-8 place-items-center rounded-full border border-white/30 bg-black/20 transition-colors group-hover:border-[#EAD9A7]/70 group-hover:bg-[#EAD9A7]/10">
             <motion.span
-              animate={{ opacity: [1, 0] }}
-              transition={{
-                duration: 0.6,
-                repeat: Infinity,
-                repeatType: "reverse",
-              }}
-              className="inline-block ml-1 font-sans text-[#C6A75E] font-extralight opacity-90"
+              animate={{ y: [0, 3, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              className="block"
             >
-              |
+              <ArrowDown size={13} />
             </motion.span>
           </span>
-        </h1>
+        </button>
+      </motion.div>
 
-        <p className="mt-4 sm:mt-6 max-w-xs sm:max-w-md md:max-w-xl text-sm sm:text-base md:text-lg font-light leading-relaxed text-neutral-300">
-          {hero.subtitle}
-        </p>
-
-        {/* ACTION BUTTON WITH SWEEP & ARROW ANIMATION */}
-        <div className="mt-8 sm:mt-10 flex gap-6 flex-wrap justify-center">
-          <button
-            onClick={handleScrollToTestimonials}
-            className="group relative inline-flex items-center gap-2.5 sm:gap-3 overflow-hidden rounded-full bg-[#C6A75E] px-7 py-3.5 sm:px-9 sm:py-4 text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] uppercase text-black shadow-[0_10px_30px_rgba(198,167,94,0.3)] transition-all duration-500 hover:scale-105 hover:shadow-[0_15px_40px_rgba(198,167,94,0.5)] active:scale-95"
-          >
-            {/* Left to Right Light Shine Effect */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
-            />
-
-            <span className="relative z-10">{hero.ctaLabel}</span>
-
-            {/* Emergent Up-Right Arrow Icon */}
-            <ArrowUpRight
-              className="relative z-10 size-4 sm:size-5 -translate-x-1 translate-y-1 opacity-70 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
-            />
-          </button>
-        </div>
-        </motion.div>
-        <HomeSocialTab />
-      </section>
+      <HomeSocialTab />
+    </section>
   );
 };
 
