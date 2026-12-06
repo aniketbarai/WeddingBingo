@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
+// eslint-disable-next-line no-unused-vars
+import { motion, useReducedMotion } from "framer-motion";
 
 // Category metadata (routing, headings) stays fixed in code — only the
 // photos + captions inside each category are admin-editable via
@@ -61,7 +63,7 @@ const buildCategoriesData = (categoryItems) =>
     })),
   }));
 
-function AnimatedPortfolioCard({ item, index, onClick, tall = false }) {
+function AnimatedPortfolioCard({ item, index, onClick }) {
   const [isVisible, setIsVisible] = useState(false);
   const cardRef = useRef(null);
 
@@ -89,40 +91,37 @@ function AnimatedPortfolioCard({ item, index, onClick, tall = false }) {
       type="button"
       onClick={onClick}
       style={{
-        transitionDelay: `${index * 85}ms`,
-        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        transitionDelay: `${index * 80}ms`,
+        transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
       }}
-      className={`group relative block w-full overflow-hidden rounded-[1.25rem] border border-black/10 bg-[#ddd3c2] text-left shadow-[0_18px_50px_rgba(37,29,18,.12)] transition-all duration-700 hover:-translate-y-2 hover:shadow-[0_28px_70px_rgba(37,29,18,.2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#80621f] ${
-        isVisible ? "translate-y-0 scale-100 opacity-100" : "translate-y-8 scale-[.97] rotate-1 opacity-0"
+      className={`editorial-image-card group relative overflow-hidden rounded-sm border border-black/10 bg-white text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-black transition-all duration-500 hover:-translate-y-1 hover:shadow-lg ${
+        isVisible
+          ? "opacity-100 translate-y-0 scale-100 rotate-0"
+          : "opacity-0 translate-y-8 scale-95 rotate-1"
       }`}
       aria-label={`Open ${item.alt}`}
     >
-      <div className={`relative w-full overflow-hidden ${tall ? "aspect-[4/5]" : "aspect-[16/10]"}`}>
+      <div className="aspect-[16/10] w-full">
         <img
           src={item.url}
           alt={item.alt}
-          className="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.07]"
+          className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/10 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
-        <span className="absolute left-4 top-4 rounded-full border border-white/35 bg-black/20 px-3 py-1.5 text-[7px] font-semibold uppercase tracking-[0.25em] text-white/85 backdrop-blur-md">
-          Frame / {String(index + 1).padStart(2, "0")}
+      </div>
+
+      {/* Overlay with Search Icon */}
+      <div className="absolute inset-0 flex items-center justify-center bg-black/60 -translate-x-full transition-transform duration-300 ease-out group-hover:translate-x-0">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-black/40 text-white backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
+          <Search size={18} />
         </span>
-        <div className="absolute inset-x-0 bottom-0 flex translate-y-3 items-end justify-between gap-4 p-5 opacity-70 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 sm:p-7">
-          <div className="max-w-md">
-            <p className="mb-2 text-[7px] font-semibold uppercase tracking-[0.27em] text-[#EAD9A7]">The way it felt</p>
-            <p className="font-serif text-xl italic leading-tight text-white sm:text-2xl">{item.caption}</p>
-          </div>
-          <span className="grid size-10 shrink-0 place-items-center rounded-full border border-white/50 bg-black/25 text-white backdrop-blur-sm transition-transform duration-500 group-hover:rotate-45">
-            <ArrowUpRight size={16} />
-          </span>
-        </div>
       </div>
     </button>
   );
 }
 
 export default function Wedding() {
+  const reduceMotion = useReducedMotion();
   const [selectedImage, setSelectedImage] = useState(null);
   const [categoriesData, setCategoriesData] = useState(() => buildCategoriesData({}));
 
@@ -176,70 +175,53 @@ export default function Wedding() {
   }, [closeLightbox, selectedImage, showNext, showPrevious]);
 
   return (
-    <div data-navbar-theme="light" className="relative overflow-hidden bg-[#f1ebdf] px-5 pb-24 text-[#211e19] sm:px-8 sm:pb-32">
-      <header className="relative mx-auto max-w-[1500px] px-1 pb-12 pt-20 sm:pb-16 sm:pt-28 lg:grid lg:grid-cols-[1.1fr_.9fr] lg:items-end lg:gap-16">
-        <div aria-hidden="true" className="pointer-events-none absolute right-8 top-10 hidden size-48 rounded-full border border-[#a88649]/15 lg:block" />
-        <div className="relative">
-          <p className="mb-5 flex items-center gap-3 text-[8px] font-semibold uppercase tracking-[0.36em] text-[#80621f] sm:text-[9px]">
-            <span className="h-px w-8 bg-[#80621f]/60" />
-            The chapters of your story
-          </p>
-          <h2 className="max-w-4xl font-serif text-5xl font-light leading-[0.9] tracking-[-0.055em] sm:text-6xl md:text-7xl lg:text-[6.6rem]">
-            Three chapters.
-            <span className="block pl-7 italic text-[#80621f] sm:pl-14">One story.</span>
-          </h2>
-        </div>
-        <p className="mt-7 max-w-md text-sm font-light leading-7 text-[#635b4e] sm:text-base lg:mb-2 lg:justify-self-end">
-          Weddings move in chapters: the anticipation, the celebration, and the quiet little moments only you two noticed.
-        </p>
-      </header>
+    <div data-navbar-theme="light" className="space-y-12 bg-[#FCFCFC] px-4 py-8 text-black md:space-y-16 md:py-12">
+      {categoriesData.map((category, categoryIndex) => (
+        <section key={category.id} id={category.id} className="mx-auto max-w-4xl">
+          {/* Section Header */}
+          <div className="mb-4 text-center md:mb-6">
+            <motion.h2
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.8 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.55,
+                delay: reduceMotion ? 0 : categoryIndex * 0.05,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="font-serif text-3xl font-extralight tracking-tight text-black sm:text-4xl md:text-5xl"
+            >
+              <span className="inline-block pr-1 font-serif italic font-normal text-black">
+                {category.firstLetter}
+              </span>
+              <span className="-ml-1">{category.restTitle}</span>
+            </motion.h2>
+          </div>
 
-      <div className="relative mx-auto max-w-[1500px] space-y-20 sm:space-y-28">
-        {categoriesData.map((category, categoryIndex) => (
-          <section key={category.id} id={category.id} className="border-t border-[#7b6742]/25 pt-7 sm:pt-9">
-            <div className="mb-7 grid gap-5 md:mb-9 md:grid-cols-[.9fr_1.1fr] md:items-end">
-              <div>
-                <p className="mb-2 text-[8px] font-semibold uppercase tracking-[0.32em] text-[#8c713c]">
-                  Chapter / {String(categoryIndex + 1).padStart(2, "0")}
-                </p>
-                <h3 className="font-serif text-4xl font-light leading-none tracking-tight sm:text-5xl lg:text-6xl">
-                  <span className="italic">{category.firstLetter}</span>{category.restTitle}
-                </h3>
-              </div>
-              <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                <p className="max-w-md text-xs font-light leading-6 text-[#6d6559] sm:text-sm">
-                  {category.items[0]?.caption || "A collection of moments that felt like you."}
-                </p>
-                <Link
-                  to={category.linkTo}
-                  className="group inline-flex w-fit shrink-0 items-center gap-3 rounded-full border border-[#7b6742]/35 py-2 pl-4 pr-2 text-[8px] font-semibold uppercase tracking-[0.2em] text-[#52452f] transition-all duration-500 hover:border-[#80621f] hover:bg-[#80621f] hover:text-[#fffaf0]"
-                >
-                  Explore chapter
-                  <span className="grid size-8 place-items-center rounded-full bg-[#211e19] text-[#f1ebdf] transition-transform duration-500 group-hover:rotate-45 group-hover:bg-[#f1ebdf] group-hover:text-[#211e19]">
-                    <ArrowUpRight size={14} />
-                  </span>
-                </Link>
-              </div>
-            </div>
+          {/* 2-Grid Cards Layout */}
+          <div className="mx-auto grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
+            {category.items.map((item, index) => (
+              <AnimatedPortfolioCard
+                key={item.url}
+                item={item}
+                index={index}
+                onClick={() => setSelectedImage(item)}
+              />
+            ))}
+          </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-12 lg:gap-6">
-              {category.items.map((item, index) => (
-                <div
-                  key={item.url}
-                  className={`${index % 2 === 0 ? "lg:col-span-7" : "lg:col-span-5 lg:pt-20"}`}
-                >
-                  <AnimatedPortfolioCard
-                    item={item}
-                    index={index}
-                    tall={index % 2 !== 0}
-                    onClick={() => setSelectedImage(item)}
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+          {/* View More Button */}
+          <div className="mt-6 text-center md:mt-8">
+            <Link
+              to={category.linkTo}
+              className="inline-flex items-center gap-2 border border-black px-6 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-black transition duration-300 hover:bg-black hover:text-white"
+            >
+              View more...
+              <ArrowUpRight size={12} />
+            </Link>
+          </div>
+        </section>
+      ))}
 
       {/* Lightbox Modal */}
       {selectedImage && (

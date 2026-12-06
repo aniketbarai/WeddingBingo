@@ -3,12 +3,13 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Search,
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-// eslint-disable-next-line no-unused-vars
-import { motion } from "framer-motion";
 import { api } from "../api/client.js";
+// eslint-disable-next-line no-unused-vars
+import { motion, useReducedMotion } from "framer-motion";
 
 // Fallback shown only if the API hasn't been populated yet / is unreachable,
 // so the section never renders completely empty during first setup.
@@ -114,64 +115,62 @@ function AnimatedPortfolioCard({ item, index, onClick }) {
       type="button"
       onClick={onClick}
       style={{
-        transitionDelay: `${(index % 4) * 75}ms`,
-        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        transitionDelay: `${(index % 4) * 80}ms`,
+        transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
       }}
-      className={`portfolio-frame group relative mb-4 block w-full overflow-hidden break-inside-avoid rounded-[1.25rem] border border-white/10 bg-[#11100e] text-left shadow-[0_20px_70px_rgba(0,0,0,.15)] transition-all duration-700 hover:-translate-y-2 hover:border-[#EAD9A7]/40 hover:shadow-[0_28px_80px_rgba(0,0,0,.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EAD9A7] ${
-        isVisible ? "translate-y-0 scale-100 opacity-100" : "translate-y-14 scale-[.96] rotate-1 opacity-0"
+      className={`editorial-image-card group relative mb-1 block w-full overflow-hidden break-inside-avoid bg-black text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-700 hover:-translate-y-1 hover:shadow-2xl ${
+        isVisible
+          ? "opacity-100 translate-y-0 scale-100 rotate-0"
+          : "opacity-0 translate-y-16 scale-90 rotate-1"
       }`}
       aria-label={`Open ${item.alt}`}
     >
-      <div className="relative isolate">
+      <div className="relative">
         {item.type === "video" ? (
           <video
             src={item.src}
             muted
             playsInline
             preload="metadata"
-            className={`portfolio-frame__image block h-auto w-full transition-all duration-1000 ease-out ${
-              isColored ? "grayscale-0 contrast-100" : "grayscale-[18%] contrast-110 lg:grayscale-0 lg:contrast-100"
+            className={`block h-auto w-full transition-all duration-1000 ease-out group-hover:scale-105 group-hover:grayscale-0 ${
+              isColored
+                ? "grayscale-0 contrast-100"
+                : "grayscale contrast-125 opacity-80 lg:grayscale-0 lg:contrast-100 lg:opacity-100"
             }`}
           />
         ) : (
           <img
             src={item.thumbnail}
             alt={item.alt}
-            className={`portfolio-frame__image block h-auto w-full transition-all duration-1000 ease-out ${
-              isColored ? "grayscale-0 contrast-100" : "grayscale-[18%] contrast-110 lg:grayscale-0 lg:contrast-100"
+            className={`block h-auto w-full transition-all duration-1000 ease-out group-hover:scale-105 group-hover:grayscale-0 ${
+              isColored
+                ? "grayscale-0 contrast-100"
+                : "grayscale contrast-125 opacity-80 lg:grayscale-0 lg:contrast-100 lg:opacity-100"
             }`}
             loading="lazy"
           />
         )}
-        <span className="portfolio-frame__number" aria-hidden="true">
-          WB / {String(index + 1).padStart(2, "0")}
-        </span>
         {item.type === "video" && (
-          <span className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full border border-white/50 bg-black/40 text-white backdrop-blur-md">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+          <span className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
               <path d="M8 5v14l11-7z" />
             </svg>
           </span>
         )}
-        <div className="portfolio-frame__overlay">
-          <div className="flex items-end justify-between gap-4">
-            <div className="min-w-0">
-              <p className="mb-2 text-[7px] font-semibold uppercase tracking-[0.3em] text-[#EAD9A7]">A moment, kept</p>
-              <p className="max-w-sm font-serif text-lg italic leading-tight text-white sm:text-2xl">
-                {item.caption || item.alt}
-              </p>
-            </div>
-            <span className="portfolio-frame__open" aria-hidden="true">
-              <ArrowUpRight size={17} />
-            </span>
-          </div>
-        </div>
+      </div>
+
+      {/* Left-to-Right Overlay with Search Icon */}
+      <div className="absolute inset-0 flex items-center justify-center bg-black/60 -translate-x-full transition-transform duration-500 ease-out group-hover:translate-x-0">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/80 bg-black/40 text-white backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
+          <Search size={20} />
+        </span>
       </div>
     </button>
   );
 }
 
 export default function HomePortfolio() {
+  const reduceMotion = useReducedMotion();
   const [portfolioItems, setPortfolioItems] = useState(() => normalizeItems([]));
   const [selectedIndex, setSelectedIndex] = useState(null);
   const selectedItem =
@@ -224,42 +223,36 @@ export default function HomePortfolio() {
   return (
     <section
       id="portfolio"
-      data-navbar-theme="dark"
-      className="relative overflow-hidden bg-[#090908] px-5 py-24 text-white sm:px-8 sm:py-32 lg:py-40"
+      className="bg-black px-2 py-20 text-white sm:px-4 md:py-28"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -right-60 top-20 size-[38rem] rounded-full border border-[#EAD9A7]/[.07]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-52 size-[26rem] rounded-full border border-[#EAD9A7]/[.06]" />
-      <div className="relative z-10 mx-auto max-w-[1500px]">
-        <motion.header
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-12 grid gap-7 md:mb-16 md:grid-cols-[1.2fr_.8fr] md:items-end lg:mb-20"
-        >
-          <div>
-            <p className="mb-5 inline-flex items-center gap-3 text-[8px] font-semibold uppercase tracking-[0.38em] text-[#EAD9A7]/75 sm:text-[9px]">
-              <span className="h-px w-8 bg-[#EAD9A7]/70" />
-              The Wedding Bingo archive / 001—∞
-            </p>
-            <h2 className="max-w-4xl font-serif text-5xl font-light leading-[0.92] tracking-[-0.055em] sm:text-6xl md:text-7xl lg:text-[6.4rem]">
-              The magic lives
-              <span className="block pl-5 italic text-[#EAD9A7] sm:pl-12">between.</span>
+      <div className="mx-auto max-w-7xl">
+        <div className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(5px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, amount: 0.65 }}
+            transition={{ duration: reduceMotion ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="group relative mx-auto mb-12 max-w-3xl text-center md:mb-16"
+          >
+            {/* Main Title with Gradient & Shimmer */}
+            <h2 className="gold-foil-text relative font-serif text-5xl font-extralight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#FFF2D6] via-[#C2A35C] to-[#8C6F2D] sm:text-6xl md:text-7xl drop-shadow-2xl selection:bg-[#C2A35C] selection:text-black">
+              <span className="inline-block pr-1 font-serif italic font-normal tracking-normal text-transparent bg-clip-text bg-gradient-to-tr from-[#8C6F2D] via-[#FFEBB3] to-[#C2A35C] drop-shadow-[0_2px_12px_rgba(194,163,92,0.4)]">
+                G
+              </span>
+              <span className="-ml-2">limpse</span>
             </h2>
-          </div>
-          <div className="flex flex-col gap-5 md:items-end md:pb-2 md:text-right">
-            <p className="max-w-md text-sm font-light leading-7 text-white/55 sm:text-base">
-              The breath before the vows. The laugh that breaks the pose. The feeling you can still hear when you look back.
-            </p>
-            <span className="inline-flex items-center gap-2 text-[8px] font-semibold uppercase tracking-[0.28em] text-[#EAD9A7]/65">
-              <span className="size-1.5 rounded-full bg-[#EAD9A7] shadow-[0_0_14px_rgba(234,217,167,.75)]" />
-              Real life, beautifully kept
-            </span>
-          </div>
-        </motion.header>
 
-        {/* Each frame keeps its natural shape, like a living contact sheet. */}
-        <div className="columns-2 gap-2 sm:gap-4 lg:columns-3">
+            {/* Multi-layered Accent Line */}
+            <div className="relative mx-auto mt-3 flex h-0.5 w-24 items-center justify-center">
+              <div className="h-full w-full bg-gradient-to-r from-transparent via-[#C2A35C] to-transparent opacity-60 transition-all duration-700 group-hover:w-36 group-hover:opacity-100" />
+              <div className="absolute h-1.5 w-1.5 rotate-45 border border-[#C2A35C] bg-black shadow-[0_0_8px_#C2A35C]" />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Natural masonry: each photo/video keeps its own aspect ratio, nothing
+            is cropped. Fixed at 2 columns on mobile, scaling up to 4 on desktop. */}
+        <div className="columns-2 gap-1 lg:columns-4">
           {portfolioItems.map((item, index) => (
             <AnimatedPortfolioCard
               key={item.id}
@@ -270,18 +263,13 @@ export default function HomePortfolio() {
           ))}
         </div>
 
-        <div className="mt-11 flex flex-col gap-5 border-t border-white/10 pt-6 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[8px] font-medium uppercase tracking-[0.3em] text-white/40 sm:text-[9px]">
-            Small moments. Immense meaning.
-          </p>
+        <div className="mt-14 text-center md:mt-20">
           <Link
             to="/gallery"
-            className="group inline-flex w-fit items-center gap-4 rounded-full border border-white/20 py-3 pl-5 pr-3 text-[9px] font-semibold uppercase tracking-[0.23em] text-white/80 transition-all duration-500 hover:border-[#EAD9A7]/70 hover:bg-[#EAD9A7]/[.06] hover:text-[#EAD9A7]"
+            className="inline-flex items-center gap-3 border border-white px-7 py-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-white transition hover:bg-white hover:text-black"
           >
-            Explore the full archive
-            <span className="grid size-8 place-items-center rounded-full bg-[#EAD9A7] text-black transition-transform duration-500 group-hover:rotate-45">
-              <ArrowUpRight size={15} />
-            </span>
+            Browse Our Gallery
+            <ArrowUpRight size={14} />
           </Link>
         </div>
       </div>
