@@ -102,6 +102,136 @@ a:focus-visible,
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
 }
 
+/* A lightweight, CSS-built 3D camera lens: it tracks the pointer and turns
+   with the hero's scroll progress without shipping a heavy WebGL scene. */
+.hero-lens-stage {
+  position: absolute;
+  top: 50%;
+  right: clamp(-3.5rem, -2vw, -1rem);
+  z-index: 2;
+  width: clamp(12rem, 30vw, 25rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  translate: 0 -50%;
+  filter: drop-shadow(0 32px 42px rgba(0, 0, 0, 0.45));
+  will-change: transform, opacity;
+}
+
+.hero-lens-housing {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(234, 217, 167, 0.52);
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 2deg, #151512 0deg 3deg, #464133 3deg 4deg, #0b0c0b 4deg 8deg);
+  box-shadow: 0 30px 72px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.42), inset 0 -12px 22px rgba(0, 0, 0, 0.85);
+  transform-style: preserve-3d;
+}
+
+.hero-lens-housing::before,
+.hero-lens-housing::after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+
+.hero-lens-housing::before {
+  inset: 3%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.72), inset 0 0 22px rgba(255, 255, 255, 0.08);
+  transform: translateZ(6px);
+}
+
+.hero-lens-housing::after {
+  inset: 10%;
+  border: 9px solid transparent;
+  background: linear-gradient(#0b0b0a, #0b0b0a) padding-box, conic-gradient(from 22deg, #d7c28b, #22211d 18%, #96845a 34%, #10100f 58%, #d9c795 80%, #28251d) border-box;
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.25), 0 8px 16px rgba(0, 0, 0, 0.7);
+  transform: translateZ(15px);
+}
+
+.hero-lens-machined-ring,
+.hero-lens-inner-ring,
+.hero-lens-glass {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.hero-lens-machined-ring {
+  inset: 19%;
+  border: 3px solid rgba(237, 224, 186, 0.42);
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(0, 0, 0, 0.62);
+  transform: translateZ(23px);
+}
+
+.hero-lens-inner-ring {
+  inset: 24%;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: radial-gradient(circle, rgba(8, 11, 14, 0.82), rgba(40, 39, 33, 0.96));
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.8), 0 0 18px rgba(198, 167, 94, 0.22);
+  transform: translateZ(31px);
+}
+
+.hero-lens-glass {
+  inset: 29%;
+  overflow: hidden;
+  border: 1px solid rgba(221, 229, 231, 0.66);
+  background: radial-gradient(circle at 35% 26%, rgba(255, 255, 255, 0.7) 0, rgba(169, 202, 219, 0.22) 7%, transparent 19%), radial-gradient(circle at 68% 74%, rgba(36, 91, 126, 0.44), transparent 30%), radial-gradient(circle at 50% 48%, #182735 0, #071018 54%, #030405 100%);
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.8), inset 0 0 28px rgba(117, 177, 211, 0.34), 0 0 0 5px rgba(0, 0, 0, 0.84);
+  transform: translateZ(39px);
+  transform-style: preserve-3d;
+}
+
+.hero-lens-glass-flare {
+  position: absolute;
+  inset: -35%;
+  background: linear-gradient(116deg, transparent 37%, rgba(255, 255, 255, 0.24) 47%, rgba(125, 182, 208, 0.14) 52%, transparent 63%);
+  transform: rotate(-24deg) translateZ(4px);
+  animation: lens-glint 7.5s ease-in-out infinite;
+}
+
+.hero-lens-iris {
+  position: absolute;
+  inset: 23%;
+  overflow: hidden;
+  border: 1px solid rgba(223, 200, 139, 0.48);
+  border-radius: 50%;
+  background: radial-gradient(circle, #101820 0, #090c0f 72%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.88), inset 0 0 18px rgba(0, 0, 0, 0.95);
+  transform-style: preserve-3d;
+}
+
+.hero-lens-blade {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 54%;
+  height: 45%;
+  border: 1px solid rgba(225, 209, 163, 0.32);
+  background: linear-gradient(145deg, rgba(158, 143, 103, 0.96), rgba(45, 45, 40, 0.98) 45%, #0b0d0f 100%);
+  clip-path: polygon(0 0, 100% 31%, 79% 100%, 0 71%);
+  transform-origin: 0% 50%;
+}
+
+.hero-lens-aperture {
+  position: absolute;
+  inset: 32%;
+  z-index: 2;
+  border: 1px solid rgba(234, 217, 167, 0.56);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #203c50 0, #08121b 38%, #020304 82%);
+  box-shadow: 0 0 24px rgba(58, 122, 159, 0.34), inset 0 0 12px #000;
+}
+
+@media (max-width: 900px) {
+  .hero-lens-stage {
+    display: none;
+  }
+}
+
 .editorial-image-card {
   isolation: isolate;
   transform-style: preserve-3d;
@@ -281,6 +411,11 @@ a:focus-visible,
   background: linear-gradient(105deg, rgba(255, 255, 255, 0.035) 28%, rgba(255, 255, 255, 0.11) 45%, rgba(255, 255, 255, 0.035) 62%);
   background-size: 220% 100%;
   animation: loading-sheen 1.9s ease-in-out infinite;
+}
+
+@keyframes lens-glint {
+  0%, 100% { opacity: 0.12; transform: translate3d(-7%, 0, 4px) rotate(-24deg); }
+  48% { opacity: 0.72; transform: translate3d(6%, 0, 4px) rotate(-24deg); }
 }
 
 @keyframes frame-glint {

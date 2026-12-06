@@ -37,7 +37,10 @@ function TypewriterPhrase({ phrases }) {
 
     const isAtEnd = !isDeleting && displayedText === fullText;
     const isAtStart = isDeleting && displayedText.length === 0;
-    const delay = isAtEnd ? 1450 : isAtStart ? 180 : isDeleting ? 30 : 58;
+    const nextCharacter = fullText.charAt(displayedText.length);
+    const typingDelay =
+      44 + (displayedText.length % 3) * 8 + (nextCharacter === " " ? 22 : 0) + (/[.,!?;:]/.test(nextCharacter) ? 120 : 0);
+    const delay = isAtEnd ? 1500 : isAtStart ? 220 : isDeleting ? 30 : typingDelay;
     const timer = window.setTimeout(() => {
       if (isAtEnd) {
         setIsDeleting(true);
@@ -79,9 +82,63 @@ function TypewriterPhrase({ phrases }) {
   );
 }
 
+function HeroLensModel({ progress, pointerX, pointerY, reduceMotion }) {
+  const x = useTransform(pointerX, [-1, 1], [10, -10]);
+  const rotateX = useTransform(pointerY, [-1, 1], [8, -8]);
+  const rotateY = useTransform(pointerX, [-1, 1], [-9, 9]);
+  const rotateZ = useTransform(progress, [0, 1], reduceMotion ? [0, 0] : [-14, 72]);
+  const y = useTransform(progress, [0, 1], reduceMotion ? [0, 0] : [0, -42]);
+  const scale = useTransform(progress, [0, 1], reduceMotion ? [1, 1] : [1, 0.82]);
+  const opacity = useTransform(
+    progress,
+    [0, 0.68, 1],
+    reduceMotion ? [0.48, 0.48, 0.48] : [0.68, 0.48, 0],
+  );
+  const irisRotate = useTransform(progress, [0, 1], reduceMotion ? [0, 0] : [0, -125]);
+  const irisScale = useTransform(progress, [0, 0.55, 1], reduceMotion ? [1, 1, 1] : [1, 1.18, 0.92]);
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{
+        x,
+        y,
+        rotateX,
+        rotateY,
+        rotateZ,
+        scale,
+        opacity,
+        transformStyle: "preserve-3d",
+      }}
+      className="hero-lens-stage"
+    >
+      <div className="hero-lens-housing">
+        <span className="hero-lens-machined-ring" />
+        <span className="hero-lens-inner-ring" />
+        <div className="hero-lens-glass">
+          <span className="hero-lens-glass-flare" />
+          <motion.div className="hero-lens-iris" style={{ rotate: irisRotate, scale: irisScale }}>
+            {Array.from({ length: 6 }, (_, index) => (
+              <span
+                key={index}
+                className="hero-lens-blade"
+                style={{ transform: `rotate(${index * 60}deg) translateX(-5%)` }}
+              />
+            ))}
+            <span className="hero-lens-aperture" />
+          </motion.div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 const LandingPage = () => {
   const heroRef = useRef(null);
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
   const reduceMotion = useReducedMotion();
   const [hero, setHero] = useState(DEFAULT_HERO);
   const phraseKey = hero.rotatingPhrases.map((phrase) => phrase.text).join("|");
@@ -181,6 +238,13 @@ const LandingPage = () => {
         <div className="hero-orbit" />
         <div className="hero-ambient h-[52vw] w-[52vw] max-h-[34rem] max-w-[34rem] rounded-full" />
       </div>
+
+      <HeroLensModel
+        progress={heroScrollProgress}
+        pointerX={smoothPointerX}
+        pointerY={smoothPointerY}
+        reduceMotion={reduceMotion}
+      />
 
       <motion.div
         aria-hidden="true"
