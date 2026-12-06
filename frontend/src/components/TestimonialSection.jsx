@@ -34,6 +34,7 @@ export default function TestimonialSection({ asPage = false }) {
     <section
       id="testimonials"
       data-navbar-theme="light"
+      data-camera-frame="testimonials"
       className="relative overflow-hidden bg-stone-50 py-28 text-slate-900 selection:bg-[#C6A75E] selection:text-white"
     >
       {/* SOFT LIGHT BACKGROUND GLOW */}
@@ -51,11 +52,11 @@ export default function TestimonialSection({ asPage = false }) {
             Testimonials
           </span>
           {asPage ? (
-            <h1 className="font-serif text-3xl font-light italic leading-tight text-slate-900 sm:text-4xl md:text-5xl">
+            <h1 data-camera-type className="font-serif text-3xl font-light italic leading-tight text-slate-900 sm:text-4xl md:text-5xl">
               Words from couples.
             </h1>
           ) : (
-            <h2 className="font-serif text-3xl font-light italic leading-tight text-slate-900 sm:text-4xl md:text-5xl">
+            <h2 data-camera-type className="font-serif text-3xl font-light italic leading-tight text-slate-900 sm:text-4xl md:text-5xl">
               Words from couples.
             </h2>
           )}

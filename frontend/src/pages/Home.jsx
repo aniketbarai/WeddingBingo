@@ -8,6 +8,7 @@ import TestimonialSection from "../components/TestimonialSection"
 import ContactPage from "./ContactPage"
 import LandingPage from "./LandingPage"
 import Wedding from "../components/Wedding"
+import CinematicScrollDirector from "../components/CinematicScrollDirector.jsx"
 import { usePageSeo } from "../seo/useSeo"
 
 const Home = () => {
@@ -17,7 +18,8 @@ const Home = () => {
 
     return (
         <div className='min-h-screen w-full bg-[#0F0F0F]'>
-            <main>
+            <CinematicScrollDirector />
+            <main data-cinematic-root>
                 <LandingPage />
                 <HomePortfolio />
                 <AboutHorizontal />

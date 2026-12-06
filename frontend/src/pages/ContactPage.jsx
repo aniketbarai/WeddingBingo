@@ -71,7 +71,10 @@ export default function ContactPage({ asPage = false }) {
         className="pointer-events-none absolute -left-44 top-1/3 size-[34rem] rounded-full bg-[#C6A75E]/[.08] blur-[110px]"
       />
       <div aria-hidden="true" className="hero-orbit pointer-events-none -right-48 top-1/2" />
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[.85fr_1.15fr] lg:gap-20">
+      <div
+        data-camera-frame="contact"
+        className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[.85fr_1.15fr] lg:gap-20"
+      >
         <motion.div
           initial={{ opacity: 0, x: -22 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -83,7 +86,10 @@ export default function ContactPage({ asPage = false }) {
             <Sparkles size={13} strokeWidth={1.5} />
             Let the story begin
           </p>
-          <Heading className="font-serif text-5xl font-light leading-[0.92] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-[5.4rem]">
+          <Heading
+            data-camera-type
+            className="font-serif text-5xl font-light leading-[0.92] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-[5.4rem]"
+          >
             Reserve your <span className="gold-foil-text italic">legacy.</span>
           </Heading>
           <p className="mt-6 max-w-md text-sm font-light leading-7 text-white/60 sm:text-base sm:leading-8">

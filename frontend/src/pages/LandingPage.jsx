@@ -311,19 +311,25 @@ const LandingPage = () => {
         >
           <button
             type="button"
+            data-camera-magnet
             onClick={handleScrollToTestimonials}
             className="group relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-full bg-[#EAD9A7] px-6 py-3 text-[9px] font-bold uppercase tracking-[0.22em] text-[#15120c] shadow-[0_12px_40px_rgba(198,167,94,.23)] transition-all duration-500 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_50px_rgba(198,167,94,.3)] active:translate-y-0 sm:px-8 sm:text-[10px]"
           >
             <span aria-hidden="true" className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/70 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
-            <span className="relative z-10">{hero.ctaLabel}</span>
-            <ArrowUpRight size={15} className="relative z-10 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span data-camera-magnet-inner className="relative z-10 inline-flex items-center gap-3">
+              <span>{hero.ctaLabel}</span>
+              <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
           </button>
           <Link
             to="/gallery"
+            data-camera-magnet
             className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/10 px-6 py-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/90 backdrop-blur-sm transition-all duration-500 hover:border-[#EAD9A7]/70 hover:bg-white/10 hover:text-[#EAD9A7] sm:px-7 sm:text-[10px]"
           >
-            Explore the gallery
-            <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span data-camera-magnet-inner className="inline-flex items-center gap-2">
+              <span>Explore the gallery</span>
+              <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
           </Link>
         </motion.div>
 
