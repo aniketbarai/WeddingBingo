@@ -1,7 +1,7 @@
 import { Instagram, Mail, ArrowUpRight, ShieldCheck, MessageCircle, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { NAV_LINKS } from "../config/navigation";
 
 // Social Links Configuration
@@ -15,7 +15,7 @@ const SOCIAL_LINKS = [
   {
     name: "WhatsApp",
     icon: <MessageCircle size={18} />,
-    link: "https://wa.me/1234567890", // Replace with your WhatsApp number
+    link: "https://wa.me/919594624646",
     hoverStyle: "hover:border-emerald-500 hover:text-emerald-500 hover:shadow-emerald-500/20",
   },
   {
@@ -37,10 +37,10 @@ const SERVICE_LINKS = [
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const reduceMotion = useReducedMotion();
 
-  // Smooth scroll to top function
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   return (

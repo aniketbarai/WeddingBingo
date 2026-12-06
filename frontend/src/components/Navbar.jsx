@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useNavbarTheme } from "../hooks/useNavbarTheme";
 import { NAV_LINKS } from "../config/navigation";
@@ -10,7 +10,19 @@ const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A75E] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [menuState, setMenuState] = useState({ pathname: null, open: false });
+  const isOpen = menuState.open && menuState.pathname === pathname;
+  const closeMenu = useCallback(() => setMenuState({ pathname, open: false }), [pathname]);
+  const toggleMenu = useCallback(
+    () => setMenuState({ pathname, open: !isOpen }),
+    [isOpen, pathname],
+  );
+  const menuButtonRef = useRef(null);
+  const restoreMenuFocus = useCallback(() => {
+    closeMenu();
+    menuButtonRef.current?.focus();
+  }, [closeMenu]);
   const { hidden, isLight, scrolled } = useNavbarTheme();
   const { scrollYProgress } = useScroll();
 
@@ -70,7 +82,7 @@ const Navbar = () => {
     document.body.style.overflow = isOpen ? "hidden" : "";
 
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") restoreMenuFocus();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -78,12 +90,14 @@ const Navbar = () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen]);
+  }, [closeMenu, isOpen, restoreMenuFocus]);
 
   return (
     <motion.nav
       data-navbar-root
       aria-label="Primary navigation"
+      aria-hidden={hidden && !isOpen}
+      inert={hidden && !isOpen}
       initial={false}
       animate={{
         filter: hidden && !isOpen ? "blur(6px)" : "blur(0px)",
@@ -97,6 +111,7 @@ const Navbar = () => {
       className={`
         fixed left-0 top-0 z-[100] w-full
         border-b ${colors.border} ${colors.panel}
+        ${hidden && !isOpen ? "pointer-events-none" : "pointer-events-auto"}
         ${solid ? "shadow-[0_18px_60px_rgba(0,0,0,0.16)] backdrop-blur-2xl" : "shadow-none backdrop-blur-0"}
         transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-out
       `}
@@ -106,7 +121,7 @@ const Navbar = () => {
         <Link
           to="/"
           aria-label="Wedding Bingo home"
-          onClick={() => setIsOpen(false)}
+          onClick={closeMenu}
           className={`group inline-flex shrink-0 items-baseline font-serif ${focusRing}`}
         >
           <span className={`text-[1.35rem] tracking-tight sm:text-2xl lg:text-[1.6rem] ${colors.logo} transition-colors duration-500`}>
@@ -170,11 +185,12 @@ const Navbar = () => {
 
         {/* Mobile/Tablet Toggle Button */}
         <button
+          ref={menuButtonRef}
           type="button"
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
-          onClick={() => setIsOpen((current) => !current)}
+          onClick={toggleMenu}
           className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-300 lg:hidden ${colors.icon} ${focusRing}`}
         >
           {isOpen ? <X size={22} strokeWidth={1.75} /> : <Menu size={22} strokeWidth={1.75} />}
@@ -211,7 +227,7 @@ const Navbar = () => {
                     <NavLink
                       to={item.link}
                       end={item.link === "/"}
-                      onClick={() => setIsOpen(false)}
+                      onClick={closeMenu}
                       className={({ isActive }) =>
                         `flex items-center justify-between border-b border-white/10 py-3.5 font-serif text-2xl italic transition-colors duration-300 sm:py-4 sm:text-3xl ${focusRing} ${
                           isActive ? "text-[#C6A75E]" : "text-white/90 hover:text-[#C6A75E]"
@@ -235,7 +251,7 @@ const Navbar = () => {
               >
                 <Link
                   to="/contact"
-                  onClick={() => setIsOpen(false)}
+                  onClick={closeMenu}
                   className={`inline-flex w-full items-center justify-center rounded-full border border-[#C6A75E] bg-[#C6A75E]/10 py-3 text-xs font-bold uppercase tracking-[0.25em] text-[#C6A75E] transition-all duration-300 hover:bg-[#C6A75E] hover:text-black ${focusRing}`}
                 >
                   Inquiry Now

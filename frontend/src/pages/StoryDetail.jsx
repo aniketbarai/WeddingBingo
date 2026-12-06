@@ -16,14 +16,7 @@ export default function StoryDetail() {
   const [selectedIndex, setSelectedIndex] = useState(null);
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [slug]);
-
-  useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setNotFound(false);
-    setStory(null);
     (async () => {
       try {
         const { data } = await api.get(`/api/public/weddings/${slug}`);

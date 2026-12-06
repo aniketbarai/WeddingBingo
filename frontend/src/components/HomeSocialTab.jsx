@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useId } from "react";
+import { createElement, useEffect, useState, useRef, useId } from "react";
 import { Facebook, Instagram, MessageCircle } from "lucide-react";
 
 const SOCIAL_LINKS = [
@@ -55,7 +55,8 @@ export default function HomeSocialTab() {
       if (deltaY > 6 && currentScrollY > 60) {
         setIsVisible(true);
       } else if (deltaY < -6 || currentScrollY <= 60) {
-        setIsVisible(false);
+        const socialMenuHasFocus = document.activeElement?.closest("[data-social-links]");
+        if (!socialMenuHasFocus) setIsVisible(false);
       }
 
       setIsScrolling(true);
@@ -76,7 +77,9 @@ export default function HomeSocialTab() {
 
   return (
     <aside
+      data-social-links
       aria-label="Social links menu"
+      aria-hidden={!isVisible}
       className="pointer-events-none fixed bottom-6 right-6 z-50 sm:bottom-8 sm:right-8"
     >
       <div
@@ -115,6 +118,7 @@ export default function HomeSocialTab() {
               rel="noopener noreferrer"
               aria-label={`Open ${name}`}
               title={name}
+              tabIndex={isVisible ? 0 : -1}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
               className={`group flex h-9 w-9 items-center justify-center rounded-md border backdrop-blur-md transition-all duration-300 ease-out active:scale-90 
@@ -128,11 +132,11 @@ export default function HomeSocialTab() {
                   : "scale-100 opacity-100"
               }`}
             >
-              <Icon
-                size={18}
-                strokeWidth={2}
-                className="transition-transform duration-300 group-hover:scale-110"
-              />
+              {createElement(Icon, {
+                size: 18,
+                strokeWidth: 2,
+                className: "transition-transform duration-300 group-hover:scale-110",
+              })}
             </a>
           );
         })}

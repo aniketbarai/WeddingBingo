@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-unused-vars
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client.js";

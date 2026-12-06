@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+// eslint-disable-next-line no-unused-vars
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import Footer from "../components/Footer";
@@ -16,7 +17,7 @@ function GalleryHero() {
 
   // Replace with your image URL
   const HERO_IMAGE_URL =
-    "https://images.unsplash.com/photo-1645497265284-f2cf176bcb6c?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8Y29sbGFnZSUyMGFsYnVtc3xlbnwwfHwwfHx8MA%3D%3D?auto=format&fit=crop&q=80&w=2000";
+    "https://images.unsplash.com/photo-1645497265284-f2cf176bcb6c?auto=format&fit=crop&q=85&w=2000";
 
   // Ribbon text repeat array for continuous seamless scrolling
   const ribbonItems = [
@@ -27,7 +28,7 @@ function GalleryHero() {
   ];
 
   return (
-    <section className="relative h-screen w-full overflow-hidden bg-[#FAF8F5]">
+    <section data-navbar-theme="dark" className="relative h-screen w-full overflow-hidden bg-[#080807]">
       {/* Background Image Container with Parallax Effect */}
       <motion.div
         style={{ y: imgY }}
@@ -43,7 +44,7 @@ function GalleryHero() {
           height={1333}
           fetchPriority="high"
           decoding="async"
-          className="h-[80vh] mt-[12vh] w-full object-cover object-center"
+          className="h-full w-full object-cover object-center"
         />
       </motion.div>
 
@@ -119,7 +120,7 @@ export function GeneralGallerySection({ images, loading }) {
   const hoverRotations = [2, -2.5, 3, -1.5, 2.5, -3];
 
   return (
-    <section className="border-t border-[#B89647]/15 bg-[#FAF8F5] px-4 py-14 sm:px-8 sm:py-18">
+    <section data-navbar-theme="light" className="border-t border-[#B89647]/15 bg-[#FAF8F5] px-4 py-14 sm:px-8 sm:py-18">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
         <motion.div
@@ -297,7 +298,7 @@ export function GeneralGallerySection({ images, loading }) {
 /* ---------------------------------------------------------------------- */
 function StoriesSection({ stories, loading }) {
   return (
-    <section className="bg-[#FAF8F5] px-4 py-12 sm:px-8 sm:py-16">
+    <section data-navbar-theme="light" className="bg-[#FAF8F5] px-4 py-12 sm:px-8 sm:py-16">
       <div className="mx-auto max-w-5xl">
         {/* Header */}
         <motion.div

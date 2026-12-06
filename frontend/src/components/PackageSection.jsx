@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence, useInView } from "framer-motion";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { api } from "../api/client.js";
 import { usePageSeo } from "../seo/useSeo";
 
@@ -17,6 +18,8 @@ const TABS = ["photo", "video", "complete"];
 
 export default function PackagesSection() {
   usePageSeo("/packages");
+  const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState("photo");
   const [packages, setPackages] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | ready | error
@@ -33,10 +36,28 @@ export default function PackagesSection() {
 
   const scrollToContact = () => {
     const contactSection = document.getElementById("contact");
-    if (contactSection) contactSection.scrollIntoView({ behavior: "smooth" });
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      return;
+    }
+    // The packages page has no inline contact form, so carry the CTA to the
+    // dedicated enquiry route instead of silently doing nothing.
+    navigate("/contact");
   };
 
   const visiblePackages = packages.filter((pkg) => (pkg.category || "photo") === activeTab);
+  const handleTabKeyDown = (event, index) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const nextIndex = event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? TABS.length - 1
+        : (index + (event.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
+    const nextTab = TABS[nextIndex];
+    setActiveTab(nextTab);
+    document.getElementById(`packages-tab-${nextTab}`)?.focus();
+  };
 
   return (
     <section ref={sectionRef} data-navbar-theme="dark" className="relative py-32 px-6 bg-[#050505] text-white overflow-hidden min-h-screen flex flex-col justify-center">
@@ -72,22 +93,34 @@ export default function PackagesSection() {
           </motion.p>
         </div>
 
-        {/* TAB TOGGLE */}
-        <div className="flex justify-center mb-20">
-          <div className="inline-flex bg-white/5 backdrop-blur-xl p-1.5 rounded-full border border-white/10 relative">
+        {/* PACKAGE CATEGORY TABS */}
+        <div className="mb-12 flex justify-center sm:mb-16">
+          <div
+            role="tablist"
+            aria-label="Package categories"
+            className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/10 bg-white/[.04] p-1.5 backdrop-blur-xl"
+          >
             {TABS.map((type) => (
               <button
                 key={type}
+                id={`packages-tab-${type}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === type}
+                aria-controls="packages-panel"
+                tabIndex={activeTab === type ? 0 : -1}
                 onClick={() => setActiveTab(type)}
-                className={`relative z-10 px-8 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-colors duration-500 ${
+                onKeyDown={(event) => handleTabKeyDown(event, TABS.indexOf(type))}
+                className={`relative z-10 rounded-full px-5 py-2.5 text-[9px] font-bold uppercase tracking-[0.18em] transition-colors duration-500 sm:px-8 sm:text-[10px] sm:tracking-widest ${
                   activeTab === type ? "text-black" : "text-gray-400 hover:text-white"
                 }`}
               >
-                {type}
+                <span className="relative z-10">{type === "complete" ? "Complete" : `${type} coverage`}</span>
                 {activeTab === type && (
-                  <motion.div
+                  <motion.span
                     layoutId="activeTab"
-                    className="absolute inset-0 bg-[#C6A75E] rounded-full -z-10"
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 rounded-full bg-[#EAD9A7]"
                     transition={{ type: "spring", bounce: 0.15, duration: 0.6 }}
                   />
                 )}
@@ -97,6 +130,13 @@ export default function PackagesSection() {
         </div>
 
         {/* PACKAGE CARDS */}
+        <div
+          id="packages-panel"
+          role="tabpanel"
+          aria-labelledby={`packages-tab-${activeTab}`}
+          tabIndex={0}
+          className="min-h-[22rem] outline-none"
+        >
         {status === "loading" && (
           <div className="flex flex-wrap justify-center gap-8 lg:gap-10">
             {[0, 1, 2].map((i) => (
@@ -163,6 +203,7 @@ export default function PackagesSection() {
             </AnimatePresence>
           </div>
         )}
+        </div>
 
         {/* CUSTOMIZE SECTION */}
         <motion.div

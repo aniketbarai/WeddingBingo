@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
@@ -138,20 +138,23 @@ export default function Wedding() {
     };
   }, []);
 
-  const allItems = categoriesData.flatMap((category) => category.items);
+  const allItems = useMemo(
+    () => categoriesData.flatMap((category) => category.items),
+    [categoriesData],
+  );
   const selectedIndex = selectedImage ? allItems.findIndex((item) => item.url === selectedImage.url) : null;
 
-  const closeLightbox = () => setSelectedImage(null);
-  const showPrevious = () => {
-    if (selectedIndex === null) return;
+  const closeLightbox = useCallback(() => setSelectedImage(null), []);
+  const showPrevious = useCallback(() => {
+    if (selectedIndex === null || allItems.length === 0) return;
     const nextIndex = (selectedIndex - 1 + allItems.length) % allItems.length;
     setSelectedImage(allItems[nextIndex]);
-  };
-  const showNext = () => {
-    if (selectedIndex === null) return;
+  }, [allItems, selectedIndex]);
+  const showNext = useCallback(() => {
+    if (selectedIndex === null || allItems.length === 0) return;
     const nextIndex = (selectedIndex + 1) % allItems.length;
     setSelectedImage(allItems[nextIndex]);
-  };
+  }, [allItems, selectedIndex]);
 
   useEffect(() => {
     if (!selectedImage) return undefined;
@@ -166,10 +169,10 @@ export default function Wedding() {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [selectedImage, selectedIndex]);
+  }, [closeLightbox, selectedImage, showNext, showPrevious]);
 
   return (
-    <div className="bg-[#FCFCFC] px-4 py-8 text-black md:py-12 space-y-12 md:space-y-16">
+    <div data-navbar-theme="light" className="space-y-12 bg-[#FCFCFC] px-4 py-8 text-black md:space-y-16 md:py-12">
       {categoriesData.map((category) => (
         <section key={category.id} id={category.id} className="mx-auto max-w-4xl">
           {/* Section Header */}

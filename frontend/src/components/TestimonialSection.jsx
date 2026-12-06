@@ -32,6 +32,7 @@ export default function TestimonialSection({ asPage = false }) {
   return (
     <section
       id="testimonials"
+      data-navbar-theme="light"
       className="relative overflow-hidden bg-stone-50 py-28 text-slate-900 selection:bg-[#C6A75E] selection:text-white"
     >
       {/* SOFT LIGHT BACKGROUND GLOW */}

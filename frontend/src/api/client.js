@@ -8,12 +8,19 @@ api.interceptors.response.use(
   (res) => res,
   (err) => {
     const msg = err?.response?.data?.message || err.message || "Request failed";
-    if (err?.response?.status === 401) {
+    const isAdminRoute = window.location.pathname.startsWith("/admin");
+    const isAdminRequest = String(err?.config?.url || "").includes("/api/admin/");
+
+    if (err?.response?.status === 401 && isAdminRoute) {
       toast.error("Your admin session has expired. Please sign in again.");
-      if (window.location.pathname.startsWith("/admin") && window.location.pathname !== "/admin/login") window.location.href = "/admin/login";
+      if (window.location.pathname !== "/admin/login") window.location.href = "/admin/login";
       return Promise.reject(err);
     }
-    toast.error(msg);
+
+    // Public sections intentionally have offline fallbacks and inline empty/error
+    // states. Avoid stacking global error toasts when several content requests
+    // fail together (for example, while previewing without the API server).
+    if (isAdminRoute && isAdminRequest) toast.error(msg);
     return Promise.reject(err);
   },
 );

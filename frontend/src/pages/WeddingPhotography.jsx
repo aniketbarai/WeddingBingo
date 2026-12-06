@@ -7,8 +7,8 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-import { motion } from "framer-motion";
-import { usePageSeo } from "../seo/useSeo";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";import { usePageSeo } from "../seo/useSeo";
 
 
 const galleryImages = [

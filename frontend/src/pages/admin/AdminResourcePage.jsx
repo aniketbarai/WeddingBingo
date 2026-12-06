@@ -95,24 +95,41 @@ export default function AdminResourcePage({ resource }) {
     return () => clearTimeout(timer);
   }, [search]);
 
+  const fetchItems = useCallback(async () => {
+    if (!config) return [];
+    const { data } = await api.get(`/api/admin/${resource}`, {
+      params: { search: debouncedSearch, limit: 50 },
+    });
+    return data.items || [];
+  }, [resource, debouncedSearch, config]);
+
   const load = useCallback(async () => {
-    if (!config) return;
     setLoading(true);
     try {
-      const { data } = await api.get(`/api/admin/${resource}`, {
-        params: { search: debouncedSearch, limit: 50 },
-      });
-      setItems(data.items || []);
+      setItems(await fetchItems());
     } catch {
       setItems([]);
     } finally {
       setLoading(false);
     }
-  }, [resource, debouncedSearch, config]);
+  }, [fetchItems]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchItems()
+      .then((rows) => {
+        if (active) setItems(rows);
+      })
+      .catch(() => {
+        if (active) setItems([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchItems]);
 
   if (!config) {
     return (
