@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { ChevronDown, Sparkles } from "lucide-react";
+// eslint-disable-next-line no-unused-vars
+import { motion, useReducedMotion } from "framer-motion";
 import { FAQ_DATA } from "../seo/faq";
 
 export default function FAQAccordion() {
+  const reduceMotion = useReducedMotion();
   const [openId, setOpenId] = useState(null);
 
   const toggleAccordion = (id) => {
@@ -25,7 +28,13 @@ export default function FAQAccordion() {
       />
 
       <div className="relative mx-auto max-w-5xl">
-        <header className="mb-12 text-center sm:mb-16">
+        <motion.header
+          initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(5px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-12 text-center sm:mb-16"
+        >
           <p className="mb-4 inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.38em] text-[#80621f]">
             <Sparkles size={12} strokeWidth={1.5} />
             A little clarity
@@ -40,7 +49,7 @@ export default function FAQAccordion() {
             A few things couples often ask before we begin telling their story.
           </p>
           <div aria-hidden="true" className="editorial-rule mx-auto mt-8 w-24" />
-        </header>
+        </motion.header>
 
         <div className="border-t border-[#8b7548]/30">
           {FAQ_DATA.map((item, index) => {
@@ -49,7 +58,19 @@ export default function FAQAccordion() {
             const answerId = `faq-answer-${item.id}`;
 
             return (
-              <article key={item.id} className="border-b border-[#8b7548]/30">
+              <motion.article
+                key={item.id}
+                initial={reduceMotion ? false : { opacity: 0, y: 22, rotateX: 1.2 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                viewport={{ once: true, amount: 0.45 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.68,
+                  delay: reduceMotion ? 0 : (index % 4) * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformStyle: "preserve-3d", transformPerspective: 1000 }}
+                className="border-b border-[#8b7548]/30"
+              >
                 <h3>
                   <button
                     id={questionId}
@@ -95,7 +116,7 @@ export default function FAQAccordion() {
                     </p>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
