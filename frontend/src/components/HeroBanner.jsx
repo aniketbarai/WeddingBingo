@@ -58,6 +58,7 @@ export default function HeroBanner() {
       aria-label="Featured wedding moments"
       aria-roledescription="carousel"
       data-navbar-theme="dark"
+      data-camera-frame="reel"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onFocusCapture={() => setHasFocus(true)}
@@ -80,6 +81,7 @@ export default function HeroBanner() {
           <img
             src={slide.src}
             alt={slide.alt || "Wedding Bingo"}
+            data-camera-image="zoom"
             className="h-full w-full object-cover"
             loading={i === 0 ? "eager" : "lazy"}
           />

@@ -89,6 +89,7 @@ function AnimatedPortfolioCard({ item, index, onClick }) {
     <button
       ref={cardRef}
       type="button"
+      data-camera-focus
       onClick={onClick}
       style={{
         transitionDelay: `${index * 80}ms`,
@@ -105,6 +106,7 @@ function AnimatedPortfolioCard({ item, index, onClick }) {
         <img
           src={item.url}
           alt={item.alt}
+          data-camera-image="pan"
           className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
           loading="lazy"
         />
@@ -181,6 +183,7 @@ export default function Wedding() {
           {/* Section Header */}
           <div className="mb-4 text-center md:mb-6">
             <motion.h2
+              data-camera-type
               initial={reduceMotion ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.8 }}

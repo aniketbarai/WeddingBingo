@@ -89,7 +89,7 @@ function SectionHeading({ className = "" }) {
       <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#80621F]">
         Our Story
       </p>
-      <h2 className="mt-2 font-serif text-3xl font-light leading-tight text-gray-900 lg:text-4xl">
+      <h2 data-camera-type className="mt-2 font-serif text-3xl font-light leading-tight text-gray-900 lg:text-4xl">
         The heart behind the lens
       </h2>
     </header>
@@ -529,7 +529,7 @@ function DesktopStory({ highlights }) {
             <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-[#C6A75E]">
               Our Story
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-light lg:text-4xl">
+            <h2 data-camera-type className="mt-2 font-serif text-3xl font-light lg:text-4xl">
               Through the lens
             </h2>
 

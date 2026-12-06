@@ -27,7 +27,7 @@ export default function FAQAccordion() {
         className="pointer-events-none absolute -right-16 top-1/2 size-[18rem] -translate-y-1/2 rounded-full border border-[#aa8b4c]/10"
       />
 
-      <div className="relative mx-auto max-w-5xl">
+      <div data-camera-frame="faq" className="relative mx-auto max-w-5xl">
         <motion.header
           initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(5px)" }}
           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -41,6 +41,7 @@ export default function FAQAccordion() {
           </p>
           <h2
             id="faq-heading"
+            data-camera-type
             className="font-serif text-4xl font-light leading-[1.05] tracking-tight sm:text-5xl md:text-6xl"
           >
             Before the <span className="italic text-[#80621f]">big day.</span>

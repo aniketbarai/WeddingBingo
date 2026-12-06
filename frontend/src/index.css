@@ -274,6 +274,107 @@ a:focus-visible,
   opacity: 1;
 }
 
+.cinematic-focus-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 160;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  color: rgba(234, 217, 167, 0.92);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  mix-blend-mode: screen;
+  transition: opacity 180ms ease, visibility 180ms ease;
+  will-change: transform;
+}
+
+@media (pointer: fine) {
+  [data-cinematic-root][data-camera-cursor="active"] a,
+  [data-cinematic-root][data-camera-cursor="active"] button,
+  [data-cinematic-root][data-camera-cursor="active"] [data-camera-focus] {
+    cursor: none;
+  }
+}
+
+.cinematic-focus-cursor.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cinematic-focus-cursor::before {
+  position: absolute;
+  inset: 8px;
+  content: "";
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(234, 217, 167, 0.22);
+  transition: inset 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinematic-focus-cursor.is-target::before {
+  inset: 2px;
+}
+
+.cinematic-focus-cursor__corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-color: currentColor;
+  transition: width 220ms ease, height 220ms ease;
+}
+
+.cinematic-focus-cursor.is-target .cinematic-focus-cursor__corner {
+  width: 10px;
+  height: 10px;
+}
+
+.cinematic-focus-cursor__corner--tl {
+  top: 0;
+  left: 0;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.cinematic-focus-cursor__corner--tr {
+  top: 0;
+  right: 0;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+
+.cinematic-focus-cursor__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+
+.cinematic-focus-cursor__corner--br {
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
+
+.cinematic-focus-cursor__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+  transform: translate(-50%, -50%);
+}
+
+[data-camera-frame]:focus-within {
+  clip-path: inset(0% 0% 0% round 0px) !important;
+}
+
 .hero-frame {
   position: absolute;
   inset: clamp(0.75rem, 2.4vw, 2rem);

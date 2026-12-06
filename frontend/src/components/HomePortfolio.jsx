@@ -113,6 +113,7 @@ function AnimatedPortfolioCard({ item, index, onClick }) {
     <button
       ref={cardRef}
       type="button"
+      data-camera-focus
       onClick={onClick}
       style={{
         transitionDelay: `${(index % 4) * 80}ms`,
@@ -225,7 +226,7 @@ export default function HomePortfolio() {
       id="portfolio"
       className="bg-black px-2 py-20 text-white sm:px-4 md:py-28"
     >
-      <div className="mx-auto max-w-7xl">
+      <div data-camera-frame="gallery" className="mx-auto max-w-7xl">
         <div className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(5px)" }}
@@ -235,7 +236,10 @@ export default function HomePortfolio() {
             className="group relative mx-auto mb-12 max-w-3xl text-center md:mb-16"
           >
             {/* Main Title with Gradient & Shimmer */}
-            <h2 className="gold-foil-text relative font-serif text-5xl font-extralight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#FFF2D6] via-[#C2A35C] to-[#8C6F2D] sm:text-6xl md:text-7xl drop-shadow-2xl selection:bg-[#C2A35C] selection:text-black">
+            <h2
+              data-camera-type
+              className="gold-foil-text relative font-serif text-5xl font-extralight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#FFF2D6] via-[#C2A35C] to-[#8C6F2D] sm:text-6xl md:text-7xl drop-shadow-2xl selection:bg-[#C2A35C] selection:text-black"
+            >
               <span className="inline-block pr-1 font-serif italic font-normal tracking-normal text-transparent bg-clip-text bg-gradient-to-tr from-[#8C6F2D] via-[#FFEBB3] to-[#C2A35C] drop-shadow-[0_2px_12px_rgba(194,163,92,0.4)]">
                 G
               </span>
