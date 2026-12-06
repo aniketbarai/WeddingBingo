@@ -55,7 +55,36 @@ export default function Footer() {
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="footer-callout group relative mb-16 overflow-hidden rounded-[1.75rem] border border-[#EAD9A7]/15 px-6 py-10 sm:mb-20 sm:rounded-[2.25rem] sm:px-10 sm:py-14 lg:px-16 lg:py-16"
+        >
+          <div aria-hidden="true" className="footer-callout__orbit" />
+          <div className="relative z-10 max-w-3xl">
+            <p className="mb-4 flex items-center gap-3 text-[8px] font-semibold uppercase tracking-[0.38em] text-[#EAD9A7]/75">
+              <span className="h-px w-8 bg-[#EAD9A7]/65" />
+              The next good thing starts here
+            </p>
+            <h2 className="font-serif text-4xl font-light leading-[0.94] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+              Let's make
+              <span className="block pl-5 italic text-[#EAD9A7] sm:pl-10">forever feel close.</span>
+            </h2>
+            <div className="mt-7 flex flex-col gap-5 sm:mt-9 sm:flex-row sm:items-center sm:gap-8">
+              <Link to="/contact" className="footer-callout__link">
+                Tell us about your day
+                <span><ArrowUpRight size={16} /></span>
+              </Link>
+              <p className="max-w-xs text-xs font-light leading-6 text-white/45">
+                Your story is the only brief we need. We will take it from there.
+              </p>
+            </div>
+          </div>
+          <span className="footer-callout__monogram" aria-hidden="true">WB</span>
+        </motion.div>
+
         {/* MAIN GRID */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 mb-16 md:mb-20">
 
