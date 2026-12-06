@@ -80,7 +80,7 @@ export default function HomeSocialTab() {
       data-social-links
       aria-label="Social links menu"
       aria-hidden={!isVisible}
-      className="pointer-events-none fixed bottom-16 right-4 z-50 sm:bottom-16 sm:right-8"
+      className="pointer-events-none fixed bottom-6 right-6 z-50 sm:bottom-8 sm:right-8"
     >
       <div
         className={`pointer-events-auto relative flex items-center gap-3 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${

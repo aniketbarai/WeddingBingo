@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useNavbarTheme } from "../hooks/useNavbarTheme";
@@ -24,6 +24,7 @@ const Navbar = () => {
     menuButtonRef.current?.focus();
   }, [closeMenu]);
   const { hidden, isLight, scrolled } = useNavbarTheme();
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
 
   const progressScale = useSpring(scrollYProgress, {
@@ -52,7 +53,7 @@ const Navbar = () => {
     if (isLight) {
       return {
         accent: "text-[#9b7b36]",
-        border: "border-black/10",
+        border: solid ? "border-black/10" : "border-transparent",
         cta: solid
           ? "bg-black text-white hover:bg-[#C6A75E] hover:text-black"
           : "border-black/20 text-black hover:border-black hover:bg-black hover:text-white",
@@ -60,20 +61,20 @@ const Navbar = () => {
         logo: "text-[#9b7b36]",
         logoRest: "text-black",
         navText: "text-black",
-        panel: solid ? "bg-white/80" : "bg-white/45",
+        panel: solid ? "bg-white/80" : "bg-transparent",
         underline: "bg-black",
       };
     }
 
     return {
       accent: "text-[#C6A75E]",
-      border: solid ? "border-white/10" : "border-white/15",
+      border: solid ? "border-white/10" : "border-transparent",
       cta: "border-[#C6A75E]/70 text-[#C6A75E] hover:bg-[#C6A75E] hover:text-black",
       icon: "text-white hover:bg-white/10",
       logo: "text-[#C6A75E]",
       logoRest: "text-white",
       navText: "text-white",
-      panel: solid ? "bg-black/80" : "bg-black/25",
+      panel: solid ? "bg-black/80" : "bg-transparent",
       underline: "bg-[#C6A75E]",
     };
   }, [isLight, isOpen, solid]);
@@ -105,14 +106,14 @@ const Navbar = () => {
         y: hidden && !isOpen ? -88 : 0,
       }}
       transition={{
-        duration: hidden && !isOpen ? 0.34 : 0.46,
+        duration: reduceMotion ? 0 : hidden && !isOpen ? 0.34 : 0.46,
         ease: [0.22, 1, 0.36, 1],
       }}
       className={`
-        fixed left-3 right-3 top-3 z-[100] mx-auto max-w-[84rem] rounded-full border
-        ${colors.border} ${colors.panel}
+        fixed left-0 top-0 z-[100] w-full
+        border-b ${colors.border} ${colors.panel}
         ${hidden && !isOpen ? "pointer-events-none" : "pointer-events-auto"}
-        ${solid ? "shadow-[0_18px_60px_rgba(0,0,0,0.2)] backdrop-blur-2xl" : "shadow-[0_12px_50px_rgba(0,0,0,0.08)] backdrop-blur-md"}
+        ${solid ? "shadow-[0_18px_60px_rgba(0,0,0,0.16)] backdrop-blur-2xl" : "shadow-none backdrop-blur-0"}
         transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-out
       `}
     >
@@ -122,26 +123,24 @@ const Navbar = () => {
           to="/"
           aria-label="Wedding Bingo home"
           onClick={closeMenu}
-          className={`group inline-flex shrink-0 items-center gap-2.5 font-serif ${focusRing}`}
+          className={`group inline-flex shrink-0 items-baseline font-serif ${focusRing}`}
         >
-          <span className="navbar-monogram" aria-hidden="true">
-            <span>W</span>
-            <i />
+          <span className={`text-[1.35rem] tracking-tight sm:text-2xl lg:text-[1.6rem] ${colors.logo} transition-colors duration-500`}>
+            Wedding
           </span>
-          <span className="flex flex-col leading-[0.9]">
-            <span className={`text-[10px] font-semibold uppercase tracking-[0.25em] ${colors.logoRest} transition-colors duration-500`}>
-              Wedding
-            </span>
-            <span className={`mt-1 text-[9px] font-semibold uppercase tracking-[0.34em] ${colors.logo} transition-colors duration-500`}>
-              Bingo / Studio
-            </span>
+          <span className={`text-[1.35rem] tracking-tight sm:text-2xl lg:text-[1.6rem] ${colors.logoRest} transition-colors duration-500`}>
+            Bingo
           </span>
         </Link>
 
         {/* Desktop Navigation - Tighter X-axis gap-x-3 (12px) and lower letter-spacing */}
         <ul className={`hidden items-center gap-x-3 text-[11px] font-semibold uppercase tracking-wider xl:gap-x-4 xl:text-xs ${colors.navText} lg:flex`}>
           {NAV_LINKS.map((item) => (
-            <motion.li key={item.link} whileHover={{ y: -1 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+            <motion.li
+              key={item.link}
+              whileHover={reduceMotion ? undefined : { y: -1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            >
               <NavLink
                 to={item.link}
                 end={item.link === "/"}
@@ -185,7 +184,7 @@ const Navbar = () => {
               transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 ${colors.cta} ${focusRing}
             `}
           >
-            Check your date
+            Inquiry Now
           </Link>
         </div>
 
@@ -207,7 +206,7 @@ const Navbar = () => {
       <motion.div
         aria-hidden="true"
         className="h-px origin-left bg-gradient-to-r from-transparent via-[#C6A75E] to-transparent"
-        style={{ scaleX: progressScale }}
+        style={{ scaleX: reduceMotion ? scrollYProgress : progressScale }}
       />
 
       {/* Mobile Drawer */}
@@ -215,20 +214,23 @@ const Navbar = () => {
         {isOpen && (
           <motion.div
             id="mobile-navigation"
-            initial={{ opacity: 0, y: -8 }}
+            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed inset-x-3 top-[5.4rem] z-[101] h-[calc(100dvh-6rem)] overflow-y-auto rounded-[1.75rem] border border-white/10 bg-[#09090b]/95 px-6 py-6 text-white shadow-[0_30px_90px_rgba(0,0,0,.5)] backdrop-blur-2xl sm:px-8 lg:hidden"
+            exit={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
+            className="fixed inset-x-0 top-[4rem] z-[101] h-[calc(100dvh-4rem)] overflow-y-auto bg-[#09090b] px-6 py-6 text-white shadow-2xl sm:top-[4.25rem] sm:h-[calc(100dvh-4.25rem)] sm:px-8 lg:hidden"
           >
             <div className="mx-auto flex h-full max-w-md flex-col justify-between pb-8">
               <div className="space-y-1">
                 {NAV_LINKS.map((item, index) => (
                   <motion.div
                     key={item.link}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.03 + 0.04, duration: 0.24 }}
+                    transition={{
+                      delay: reduceMotion ? 0 : index * 0.03 + 0.04,
+                      duration: reduceMotion ? 0 : 0.24,
+                    }}
                   >
                     <NavLink
                       to={item.link}
@@ -250,9 +252,12 @@ const Navbar = () => {
               </div>
 
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: NAV_LINKS.length * 0.03 + 0.06, duration: 0.25 }}
+                transition={{
+                  delay: reduceMotion ? 0 : NAV_LINKS.length * 0.03 + 0.06,
+                  duration: reduceMotion ? 0 : 0.25,
+                }}
                 className="mt-6 pt-2"
               >
                 <Link
@@ -260,7 +265,7 @@ const Navbar = () => {
                   onClick={closeMenu}
                   className={`inline-flex w-full items-center justify-center rounded-full border border-[#C6A75E] bg-[#C6A75E]/10 py-3 text-xs font-bold uppercase tracking-[0.25em] text-[#C6A75E] transition-all duration-300 hover:bg-[#C6A75E] hover:text-black ${focusRing}`}
                 >
-                  Check your date
+                  Inquiry Now
                 </Link>
               </motion.div>
             </div>

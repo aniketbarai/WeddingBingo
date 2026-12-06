@@ -16,7 +16,7 @@ const Home = () => {
     usePageSeo("/")
 
     return (
-        <div className='min-h-screen w-full bg-[#080807]'>
+        <div className='min-h-screen w-full bg-[#0F0F0F]'>
             <main>
                 <LandingPage />
                 <HomePortfolio />
