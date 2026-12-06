@@ -40,7 +40,7 @@ export default function CinematicScrollDirector() {
       try {
         const [gsapModule, scrollTriggerModule] = await Promise.all([
           import("gsap"),
-          import("gsap/ScrollTrigger"),
+          import("gsap/scrollTrigger"),
         ]);
         if (disposed) return;
 
