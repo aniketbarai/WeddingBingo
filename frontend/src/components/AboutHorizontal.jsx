@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-unused-vars
 import {
   motion,
   animate,
@@ -54,9 +53,11 @@ function useIsMobile() {
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
   );
   useEffect(() => {
+    // The initial state above already reflects the current viewport; only
+    // subsequent changes need to be observed (setState belongs in the listener,
+    // not straight in the effect body).
     const mq = window.matchMedia("(max-width: 767px)");
     const onChange = (e) => setIsMobile(e.matches);
-    setIsMobile(mq.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);

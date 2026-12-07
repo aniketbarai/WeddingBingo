@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ChevronDown, Sparkles } from "lucide-react";
-// eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from "framer-motion";
 import { FAQ_DATA } from "../seo/faq";
 

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-// eslint-disable-next-line no-unused-vars
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { api } from "../api/client.js";
@@ -65,11 +64,13 @@ const LandingPage = () => {
   const [displayedText, setDisplayedText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Clamp once so a shorter list (e.g. right after the API content loads)
+  // never indexes out of bounds, and derive from the clamped index everywhere.
+  const safeWordIndex = wordIndex < WORDS.length ? wordIndex : 0;
+  const fullText = WORDS[safeWordIndex]?.text ?? "";
+
   useEffect(() => {
-    // Clamp in case WORDS shrank (e.g. right after the API content loads).
-    const safeIndex = wordIndex < WORDS.length ? wordIndex : 0;
-    const currentWordObj = WORDS[safeIndex];
-    const fullText = currentWordObj.text;
+    if (!fullText) return undefined;
 
     // Typing / Deleting speed timing
     const typingSpeed = isDeleting ? 30 : 65;
@@ -86,13 +87,13 @@ const LandingPage = () => {
         if (displayedText === "") {
           setIsDeleting(false);
           // Advance to next sentence
-          setWordIndex(() => (safeIndex + 1) % WORDS.length);
+          setWordIndex(() => WORDS.length ? (safeWordIndex + 1) % WORDS.length : 0);
         }
       }
     }, typingSpeed);
 
     return () => clearTimeout(timer);
-  }, [displayedText, isDeleting, wordIndex]);
+  }, [displayedText, isDeleting, safeWordIndex, fullText, WORDS.length]);
 
   // Scroll to Testimonials
   const handleScrollToTestimonials = () => {
@@ -141,7 +142,7 @@ const LandingPage = () => {
           Capturing Love,
           {/* ROTATING TYPEWRITER TEXT */}
           <span className="mt-2 block min-h-[2.5em] sm:min-h-[1.8em] md:min-h-[1.4em] font-serif italic tracking-tight">
-            <span className={`inline-block transition-colors duration-500 ${colorClass(WORDS[wordIndex < WORDS.length ? wordIndex : 0]?.color)}`}>
+            <span className={`inline-block transition-colors duration-500 ${colorClass(WORDS[safeWordIndex]?.color)}`}>
               {displayedText}
             </span>
             {/* Blinking Cursor */}

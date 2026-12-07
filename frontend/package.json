@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender.mjs",
+    "build": "node scripts/check-imports.mjs && vite build && node scripts/prerender.mjs",
+    "check:imports": "node scripts/check-imports.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "check:seo": "node scripts/check-seo.mjs",

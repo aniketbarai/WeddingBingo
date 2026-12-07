@@ -40,7 +40,11 @@ export default function CinematicScrollDirector() {
       try {
         const [gsapModule, scrollTriggerModule] = await Promise.all([
           import("gsap"),
-          import("gsap/scrollTrigger"),
+          // gsap ships its plugin files with an uppercase S. Importing
+          // "gsap/scrollTrigger" resolves on macOS/Windows (case-insensitive
+          // filesystems) but fails on Linux CI/Vercel/Render, which broke the
+          // production build. Always use the real filename.
+          import("gsap/ScrollTrigger"),
         ]);
         if (disposed) return;
 

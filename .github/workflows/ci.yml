@@ -2,7 +2,8 @@
 #
 # Architecture detected in this repo:
 #   - Frontend: React 19 + Vite 6 (frontend/), npm, Node 22.
-#     Scripts: lint (eslint), build (vite + prerender), check:seo, check:routing.
+#     Scripts: lint (eslint), check:imports (case-exact import guard),
+#     build (vite + prerender), check:seo, check:routing.
 #   - Backend: Express 5 + Mongoose (backend/), ESM, npm, Node 22.
 #     No lint/test scripts (backend `npm test` is a placeholder that exits 1,
 #     so it is intentionally NOT run here). Verified via node --check + an
@@ -62,12 +63,16 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Lint (ESLint)
-        # Non-blocking for now: the codebase has 22 pre-existing lint errors
-        # (unused imports/vars, empty catch blocks, react-hooks/set-state-in-
-        # effect). Fix them, then remove `continue-on-error` to enforce.
-        # See docs/github-actions.md.
-        continue-on-error: true
+        # Enforced: the pre-existing false positives (JSX member tags such as
+        # <motion.div>) are handled in eslint.config.js and the remaining dead
+        # code was removed, so the codebase lints clean. Keep it that way.
         run: npm run lint
+
+      - name: Check import casing (Linux is case-sensitive)
+        # Catches imports like `gsap/scrollTrigger` that resolve on macOS/Windows
+        # but break the build on Linux (CI, Vercel, Render). Also runs as the
+        # first step of `npm run build`, so this step just surfaces it clearly.
+        run: npm run check:imports
 
       - name: Build (Vite + prerender)
         run: npm run build

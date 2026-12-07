@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import {
   AnimatePresence,
-  // eslint-disable-next-line no-unused-vars
   motion,
   useReducedMotion,
   useScroll,
@@ -84,9 +83,9 @@ function useIsMobile() {
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
   );
   useEffect(() => {
+    // Initial state already reads the viewport; observe later changes only.
     const mq = window.matchMedia("(max-width: 767px)");
     const onChange = (e) => setMobile(e.matches);
-    setMobile(mq.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);

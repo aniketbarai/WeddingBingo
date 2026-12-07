@@ -1,0 +1,67 @@
+# Netlify build configuration for the Wedding Bingo frontend.
+#
+# The site is deployed to Netlify (the Vercel project is a duplicate). Netlify
+# runs from the repository root by default, so without this file it cannot find
+# the app: the root package.json has no dependencies or build script for the
+# site, and the output lives in frontend/dist. Publish = "frontend/dist" plus a
+# base directory keeps the build reproducible straight from the repo root.
+#
+# Netlify reads this file automatically for both Git-triggered and manual
+# deploys, so no dashboard settings are required (any conflicting UI settings
+# are overridden by this file).
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Bump when the Node version changes; matches .nvmrc and CI.
+  NODE_VERSION = "22"
+  # Uncomment and set in the Netlify UI instead of committing a real URL:
+  # VITE_SITE_URL = "https://your-domain"
+
+# ---------------------------------------------------------------------------
+# SPA fallback
+# ---------------------------------------------------------------------------
+# Every public route is prerendered to its own .html file and prerender.mjs
+# writes a real 404.html, so unknown URLs already return a proper 404 and do
+# not need a catch-all rewrite. Only the on-demand routes get a rewrite; these
+# mirror frontend/public/_redirects (kept for other static hosts) and
+# frontend/vercel.json.
+
+[[redirects]]
+  from = "/gallery/story/*"
+  to = "/gallery/story/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/index.html"
+  status = 200
+
+# ---------------------------------------------------------------------------
+# Headers
+# ---------------------------------------------------------------------------
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

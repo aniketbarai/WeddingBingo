@@ -70,6 +70,19 @@ validates. Set these **only** if you want GitHub Actions to deploy instead
 Set these if your domains differ from the defaults. URLs are not sensitive, so
 they belong in *Variables*, not *Secrets*.
 
+### Frontend build environment (Netlify / Vercel dashboard)
+
+These are read at **build time** by Vite (and by `scripts/prerender.mjs`), so set
+them in the static-host dashboard (or in `netlify.toml` → `[build.environment]`),
+not only in this repo. All are optional — the app has working defaults — but
+each one fixes a specific production-only symptom.
+
+| Variable | What breaks without it | Default |
+|---|---|---|
+| `VITE_API_BASE_URL` | Every gallery/contact/admin request 404s, because the static host has no `/api`. Only matters when the API is on a different origin (Render). | `https://weddingbingo-api.onrender.com` (baked in by `vite.config.js`) |
+| `SEO_API_BASE` | `sitemap.xml` lists static routes only; published `/gallery/story/<slug>` pages are left to crawler discovery. | unset (static routes only) |
+| `VITE_SITE_URL` | Canonical URLs, Open Graph tags, `sitemap.xml` and `robots.txt` point at the placeholder host instead of your domain. | `https://weddingbingoun.netlify.app` |
+
 ---
 
 ## 2. Setup (step by step)
