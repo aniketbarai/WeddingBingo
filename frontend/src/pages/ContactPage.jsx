@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   AnimatePresence,
-  // eslint-disable-next-line no-unused-vars
   motion,
   useMotionValue,
   useReducedMotion,
@@ -26,10 +25,10 @@ const itemVariants = {
 };
 
 /* One simple field: floating label + underline that draws in on focus. */
-function Field({ label, id, as: Tag = "input", hint, ...props }) {
+function Field({ label, id, as: Component = "input", hint, ...props }) {
   return (
     <motion.div variants={itemVariants} className="relative pt-4">
-      <Tag
+      <Component
         id={id}
         placeholder=" "
         {...props}

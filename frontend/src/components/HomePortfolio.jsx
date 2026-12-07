@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
-// eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from "framer-motion";
 
 // Fallback shown only if the API hasn't been populated yet / is unreachable,

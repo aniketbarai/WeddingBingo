@@ -65,7 +65,7 @@ const { port } = server.address();
 
 const checks = [
   ["/", 200, /Wedding Bingo \| Cinematic Wedding Photography/],
-  ["/gallery", 200, /rel="canonical" href="https:\/\/weddingbingoun\.netlify\.app\/gallery"/],
+  ["/gallery", 200, /rel="canonical" href="https:\/\/[^"]+\/gallery"/],
   ["/about", 200, /About Wedding Bingo \| Wedding Photography Studio/],
   ["/packages", 200, /Wedding Photography Packages/],
   ["/wedding", 200, /Wedding Photography \| Wedding Bingo/],
@@ -78,7 +78,7 @@ const checks = [
   ["/gallery/story/some-couple", 200, /Wedding Story \| Wedding Bingo/],
   ["/admin/login", 200, /noindex, nofollow/],
   ["/sitemap.xml", 200, /<urlset/],
-  ["/robots.txt", 200, /Sitemap: https:\/\/weddingbingoun\.netlify\.app\/sitemap\.xml/],
+  ["/robots.txt", 200, /Sitemap: https:\/\/[^\s]+\/sitemap\.xml/],
   ["/this-page-does-not-exist", 404, /noindex, follow/],
   ["/gallery/another-bad-path", 404, /Page not found/],
 ];

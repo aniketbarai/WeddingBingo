@@ -1,12 +1,10 @@
 import React from "react";
-// eslint-disable-next-line no-unused-vars
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 const CinematicHero = () => {
   const containerRef = React.useRef(null);
-  
   // Subtle Parallax for the main image
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -24,7 +22,6 @@ const CinematicHero = () => {
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="grid lg:grid-cols-12 gap-16 items-center">
-          
           {/* IMAGE SIDE (Left - Editorial Frame) */}
           <motion.div 
             initial={{ opacity: 0, x: -50 }}
@@ -67,7 +64,6 @@ const CinematicHero = () => {
               <span className="text-[10px] tracking-[0.6em] text-[#C6A75E] uppercase font-bold mb-6 block">
                 The Philosophy
               </span>
-              
               <h1 className="text-6xl md:text-8xl font-extralight tracking-tighter leading-[0.9] mb-8">
                 Not Just <span className="italic font-serif text-[#C6A75E]">Photos.</span>
                 <br />
@@ -106,7 +102,6 @@ const CinematicHero = () => {
                   <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white group-hover:text-[#C6A75E] transition-colors">
                     Discover Our Work
                   </span>
-                  
                   {/* Decorative underline */}
                   <div className="absolute -bottom-2 left-16 right-0 h-[1px] bg-white/10 overflow-hidden">
                     <motion.div 

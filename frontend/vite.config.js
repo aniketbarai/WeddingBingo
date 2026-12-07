@@ -3,12 +3,26 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from 'tailwindcss'
 import autoprefixer from 'autoprefixer'
 
+// Production API origin. The static frontend (Netlify/Vercel) and the API
+// (Render) are different origins, so the browser cannot reach the API with a
+// relative "/api" path — that would hit the static host and 404.
+//
+// VITE_API_BASE_URL always wins when it is set in the deploy environment. This
+// constant is only the build-time fallback, so a missing/renamed dashboard
+// variable degrades to a working API instead of silently breaking every fetch.
+// Override with VITE_API_BASE_URL when the service is renamed or a custom
+// domain is used.
+const DEFAULT_API_ORIGIN = 'https://weddingbingo-api.onrender.com'
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   const apiTarget = env.VITE_API_PROXY_TARGET || 'http://localhost:5000'
 
   return {
+    define: {
+      __WB_DEFAULT_API_BASE_URL__: JSON.stringify(DEFAULT_API_ORIGIN),
+    },
     plugins: [react()],
     server: {
       host: '0.0.0.0',

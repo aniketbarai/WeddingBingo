@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-// eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from "framer-motion";
 import { api } from "../api/client.js";
 import { usePageSeo } from "../seo/useSeo";

@@ -8,7 +8,6 @@ import {
   Check,
   Maximize2,
 } from "lucide-react";
-// eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { usePageSeo } from "../seo/useSeo";
 
@@ -116,7 +115,6 @@ const DroneCover = () => {
   usePageSeo("/services/droneCover");
   return (
     <div className="bg-[#050505] text-white antialiased selection:bg-[#C6A75E]/30 selection:text-[#C6A75E]">
-      
       {/* ================= HERO ================= */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
@@ -166,7 +164,6 @@ const DroneCover = () => {
       <section className="py-24 lg:py-32 relative z-10">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-20 items-center">
-            
             {/* LEFT NARRATIVE */}
             <motion.div 
               initial="hidden"
@@ -379,7 +376,6 @@ const DroneCover = () => {
       {/* ================= FINAL CTA ================= */}
       <section className="py-28 lg:py-36 relative overflow-hidden">
         <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(198,167,94,0.04)_0%,transparent_65%)] pointer-events-none" />
-        
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
           <motion.div
             initial="hidden"
@@ -402,7 +398,6 @@ const DroneCover = () => {
           </motion.div>
         </div>
       </section>
-      
     </div>
   );
 };

@@ -215,7 +215,7 @@ export default function Footer() {
             <ul className="space-y-4">
               {NAV_LINKS.filter(
                 (item) => item.name !== "Home"
-              ).map((item, i) => (
+              ).map((item) => (
                 <li key={item.link}>
                   <Link
                     to={item.link}
